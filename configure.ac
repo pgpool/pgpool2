@@ -207,6 +207,10 @@ AM_CONDITIONAL(use_repl_snprintf, test $pgac_need_repl_snprintf = yes)
 # Need a #define for the size of Datum (unsigned long)
 AC_CHECK_SIZEOF([unsigned long])
 
+# snprintf.c compares the size of size_t with these
+AC_CHECK_SIZEOF([long])
+AC_CHECK_SIZEOF([long long])
+
 # And check size of void *, size_t (enables tweaks for > 32bit address space)
 AC_CHECK_SIZEOF([void *])
 AC_CHECK_SIZEOF([size_t])
