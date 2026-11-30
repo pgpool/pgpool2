@@ -14,6 +14,9 @@
 #
 # $ git log --pretty=format:"%H # %cd%n# %s" $PGINDENTGITHASH -1 --date=iso
 
+c83649ec43944a6abd11f6de73440865fb1cfc97 # 2026-11-30 20:05:51 +0900
+# Run pgindent.
+
 89288109a11bff5ea62f39355d2a6a7efc856b6a # 2025-12-08 16:43:12 +0900
 # Run pgindent.
 
