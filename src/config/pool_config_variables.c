@@ -76,7 +76,7 @@ static void initialize_variables_with_default(struct config_generic *gconf);
 static bool config_enum_lookup_by_name(struct config_enum *record, const char *value, int *retval);
 
 static bool parameter_exists(ConfigVariable *head, const char *name);
-void reset_removed_parameters(ConfigVariable *head, ConfigContext context);
+void		reset_removed_parameters(ConfigVariable *head, ConfigContext context);
 static void build_variable_groups(void);
 static void build_config_variables(void);
 static void initialize_config_gen(struct config_generic *gen);
@@ -3260,7 +3260,7 @@ parameter_exists(ConfigVariable *head, const char *name)
 void
 reset_removed_parameters(ConfigVariable *head, ConfigContext context)
 {
-	int i;
+	int			i;
 
 	for (i = 0; i < num_all_parameters; i++)
 	{
@@ -3280,17 +3280,16 @@ reset_removed_parameters(ConfigVariable *head, ConfigContext context)
 		}
 
 		/*
-		 * For dynamic arrays, handle the optional index-free
-		 * value and each explicitly indexed value separately.
+		 * For dynamic arrays, handle the optional index-free value and each
+		 * explicitly indexed value separately.
 		 */
 		if (gconf->dynamic_array_var)
 		{
-			int j;
+			int			j;
 
 			/*
-			 * Reset the index-free value if it is supported,
-			 * absent from the current file, and was
-			 * previously loaded from pgpool.conf.
+			 * Reset the index-free value if it is supported, absent from the
+			 * current file, and was previously loaded from pgpool.conf.
 			 */
 			if (gconf->flags & ARRAY_VAR_ALLOW_NO_INDEX &&
 				!parameter_exists(head, gconf->name))
@@ -3309,7 +3308,7 @@ reset_removed_parameters(ConfigVariable *head, ConfigContext context)
 			/* Reset each indexed value. */
 			for (j = 0; j < gconf->max_elements; j++)
 			{
-				char namebuf[POOLMAXPATHLEN];
+				char		namebuf[POOLMAXPATHLEN];
 
 				snprintf(namebuf, sizeof(namebuf),
 						 "%s%d", gconf->name, j);
@@ -3318,8 +3317,8 @@ reset_removed_parameters(ConfigVariable *head, ConfigContext context)
 					continue;
 
 				/*
-				 * Only reset values that were explicitly
-				 * loaded from the previous pgpool.conf.
+				 * Only reset values that were explicitly loaded from the
+				 * previous pgpool.conf.
 				 */
 				if (gconf->sources[j] != PGC_S_FILE)
 					continue;
@@ -3331,22 +3330,20 @@ reset_removed_parameters(ConfigVariable *head, ConfigContext context)
 		else
 		{
 			/*
-			 * The scalar parameter is still present
-			 * in pgpool.conf.
+			 * The scalar parameter is still present in pgpool.conf.
 			 */
 			if (parameter_exists(head, gconf->name))
 				continue;
 
 			/*
-			 * Only reset a value that was loaded from
-			 * the previous pgpool.conf.
+			 * Only reset a value that was loaded from the previous
+			 * pgpool.conf.
 			 */
 			if (gconf->sources[0] != PGC_S_FILE)
 				continue;
 
 			/*
-			 * Reset the removed scalar parameter to
-			 * its default value.
+			 * Reset the removed scalar parameter to its default value.
 			 */
 			setConfigOption(gconf->name, NULL,
 							context, PGC_S_DEFAULT, DEBUG1);

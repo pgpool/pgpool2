@@ -593,8 +593,8 @@ pool_detach_node(int node_id, bool gracefully, bool switchover)
 		}
 
 		/*
-		 * If pcp_promote_node or pcp_detach_node failed,
-		 * output failed error and failed command.
+		 * If pcp_promote_node or pcp_detach_node failed, output failed error
+		 * and failed command.
 		 */
 		if (Req_info->pcp_promote_node_wait == false &&
 			Req_info->pcp_promote_failed_command[0] != '\0')

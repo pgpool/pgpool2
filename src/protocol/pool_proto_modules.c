@@ -949,10 +949,10 @@ Execute(POOL_CONNECTION *frontend, POOL_CONNECTION_POOL *backend,
 
 	/*
 	 * Validate Execute message body: protocol spec requires a NUL-terminated
-	 * portal name followed by an int32 num_rows, so the body must be at
-	 * least 5 bytes and must contain a NUL strictly before the trailing
-	 * int32.  Without these checks strlen() below would walk past the
-	 * palloc chunk and memcpy() would read adjacent heap.
+	 * portal name followed by an int32 num_rows, so the body must be at least
+	 * 5 bytes and must contain a NUL strictly before the trailing int32.
+	 * Without these checks strlen() below would walk past the palloc chunk
+	 * and memcpy() would read adjacent heap.
 	 */
 	if (len < (int) (sizeof(int32) + 1))
 		ereport(FATAL,
@@ -1248,8 +1248,8 @@ Execute(POOL_CONNECTION *frontend, POOL_CONNECTION_POOL *backend,
 		}
 
 		/*
-		 * In streaming replication mode, remember whether Execute was sent
-		 * to the primary or a standby in the current pipeline.
+		 * In streaming replication mode, remember whether Execute was sent to
+		 * the primary or a standby in the current pipeline.
 		 */
 		if (pool_is_waiting_for_frontend_sync())
 		{
@@ -1314,6 +1314,7 @@ Execute(POOL_CONNECTION *frontend, POOL_CONNECTION_POOL *backend,
 				}
 			}
 		}
+
 		/*
 		 * If the query was COPY FROM STDIN, set
 		 * suspend_reading_from_frontend_copy_in flag so that we do not
@@ -1530,8 +1531,8 @@ Parse(POOL_CONNECTION *frontend, POOL_CONNECTION_POOL *backend,
 		/*
 		 * Native replication and snapshot isolation process backend replies
 		 * synchronously.  Once a non-SELECT has executed in this pipeline,
-		 * send a following SELECT to every backend so that an error aborts the
-		 * implicit transaction on every node.
+		 * send a following SELECT to every backend so that an error aborts
+		 * the implicit transaction on every node.
 		 */
 		if (REPLICATION &&
 			pool_is_pipeline_write_executed() &&
@@ -2519,8 +2520,7 @@ ReadyForQuery(POOL_CONNECTION *frontend,
 				 errdetail("transaction state of node %d '%c'(%02x)", i, kind, kind)));
 
 		/*
-		 * The transaction state to be returned to frontend is main
-		 * node's.
+		 * The transaction state to be returned to frontend is main node's.
 		 */
 		if (i == (MAIN_REPLICA ? PRIMARY_NODE_ID : REAL_MAIN_NODE_ID))
 		{
@@ -2528,9 +2528,9 @@ ReadyForQuery(POOL_CONNECTION *frontend,
 		}
 
 		/*
-		 * However, if the state is 'E', then frontend should had been
-		 * already reported an ERROR. So, to match with that, let be the
-		 * state to be returned to frontend.
+		 * However, if the state is 'E', then frontend should had been already
+		 * reported an ERROR. So, to match with that, let be the state to be
+		 * returned to frontend.
 		 */
 		if (kind == 'E')
 			got_estate = true;
@@ -2569,15 +2569,15 @@ ReadyForQuery(POOL_CONNECTION *frontend,
 		pool_flush(frontend);
 
 		/*
-		 * Clear the non-SELECT execution state recorded for the
-		 * completed pipeline.
+		 * Clear the non-SELECT execution state recorded for the completed
+		 * pipeline.
 		 */
 		pool_unset_pipeline_write_executed();
 	}
 
 	/*
-	 * Clear the backend execution state recorded for the completed
-	 * pipeline in streaming replication mode.
+	 * Clear the backend execution state recorded for the completed pipeline
+	 * in streaming replication mode.
 	 */
 	if (SL_MODE)
 		pool_unset_pipeline_state(POOL_PIPELINE_PRIMARY_EXECUTED |
@@ -2924,9 +2924,9 @@ ErrorResponse3(POOL_CONNECTION *frontend,
 		raise_intentional_error_if_need(backend);
 
 	/*
-	 * If the error came from a standby, raise_intentional_error_if_need()
-	 * has now placed the primary in the aborted state. Send the deferred
-	 * Sync so that the primary rolls back the implicit transaction.
+	 * If the error came from a standby, raise_intentional_error_if_need() has
+	 * now placed the primary in the aborted state. Send the deferred Sync so
+	 * that the primary rolls back the implicit transaction.
 	 */
 	if (pool_has_pipeline_state(POOL_PIPELINE_PRIMARY_SYNC_DEFERRED))
 		forward_deferred_sync_to_primary(backend);
@@ -3079,8 +3079,8 @@ ProcessFrontendResponse(POOL_CONNECTION *frontend,
 				ereport(LOG,
 						(errmsg("Sync message from frontend.")));
 			defer_primary_sync = SL_MODE &&
-								 pool_has_pipeline_state(POOL_PIPELINE_PRIMARY_EXECUTED |
-														 POOL_PIPELINE_STANDBY_EXECUTED);
+				pool_has_pipeline_state(POOL_PIPELINE_PRIMARY_EXECUTED |
+										POOL_PIPELINE_STANDBY_EXECUTED);
 			pool_unset_waiting_for_frontend_sync();
 			pool_set_doing_extended_query_message();
 			if (pool_is_ignore_till_sync())
@@ -3164,8 +3164,7 @@ ProcessFrontendResponse(POOL_CONNECTION *frontend,
 			if (fkind == 'H')
 			{
 				/*
-				 * If data remains in the frontend write buffer, flush it
-				 * now.
+				 * If data remains in the frontend write buffer, flush it now.
 				 */
 				pool_flush(frontend);
 				elog(DEBUG5,
@@ -3255,15 +3254,15 @@ ProcessBackendResponse(POOL_CONNECTION *frontend,
 
 	switch (kind)
 	{
-		case 'G':			/* CopyInResponse */
+		case 'G':				/* CopyInResponse */
 			status = CopyInResponse(frontend, backend);
 			break;
 
-		case 'S':			/* ParameterStatus */
+		case 'S':				/* ParameterStatus */
 			status = ParameterStatus(frontend, backend);
 			break;
 
-		case 'Z':			/* ReadyForQuery */
+		case 'Z':				/* ReadyForQuery */
 			ereport(DEBUG5,
 					(errmsg("processing backend response"),
 					 errdetail("Ready For Query received")));
@@ -3278,7 +3277,7 @@ ProcessBackendResponse(POOL_CONNECTION *frontend,
 #endif
 			break;
 
-		case '1':			/* ParseComplete */
+		case '1':				/* ParseComplete */
 			if (SL_MODE)
 			{
 				POOL_PENDING_MESSAGE *pmsg;
@@ -3305,13 +3304,13 @@ ProcessBackendResponse(POOL_CONNECTION *frontend,
 			pool_unset_query_in_progress();
 			break;
 
-		case '2':			/* BindComplete */
+		case '2':				/* BindComplete */
 			status = BindComplete(frontend, backend);
 			pool_set_command_success();
 			pool_unset_query_in_progress();
 			break;
 
-		case '3':			/* CloseComplete */
+		case '3':				/* CloseComplete */
 			if (SL_MODE)
 			{
 				POOL_PENDING_MESSAGE *pmsg;
@@ -3349,14 +3348,14 @@ ProcessBackendResponse(POOL_CONNECTION *frontend,
 				pool_unset_query_in_progress();
 			break;
 
-		case 'E':			/* ErrorResponse */
+		case 'E':				/* ErrorResponse */
 			if (pool_is_doing_extended_query_message())
 			{
 				char	   *message;
 
 				/*
-				 * Log the error message which was possibly missed till a
-				 * sync message was sent
+				 * Log the error message which was possibly missed till a sync
+				 * message was sent
 				 */
 				if (pool_extract_error_message(false, MAIN(backend),
 											   true, &message) == 1)
@@ -3389,44 +3388,44 @@ ProcessBackendResponse(POOL_CONNECTION *frontend,
 			}
 			break;
 
-		case 'C':			/* CommandComplete */
+		case 'C':				/* CommandComplete */
 			status = CommandComplete(frontend, backend, true);
 			pool_set_command_success();
 			if (pool_is_doing_extended_query_message())
 				pool_unset_query_in_progress();
 			break;
 
-		case 't':			/* ParameterDescription */
+		case 't':				/* ParameterDescription */
 			status = ParameterDescription(frontend, backend);
 			break;
 
-		case 'I':			/* EmptyQueryResponse */
+		case 'I':				/* EmptyQueryResponse */
 			status = CommandComplete(frontend, backend, false);
 
 			/*
-			 * Empty query response message should be treated same as
-			 * Command complete message. When we receive the Command
-			 * complete message, we unset the query in progress flag if
-			 * operated in streaming replication mode. So we unset the
-			 * flag as well. See bug 190 for more details.
+			 * Empty query response message should be treated same as Command
+			 * complete message. When we receive the Command complete message,
+			 * we unset the query in progress flag if operated in streaming
+			 * replication mode. So we unset the flag as well. See bug 190 for
+			 * more details.
 			 */
 			if (pool_is_doing_extended_query_message())
 				pool_unset_query_in_progress();
 			break;
 
-		case 'T':			/* RowDescription */
+		case 'T':				/* RowDescription */
 			status = SimpleForwardToFrontend(kind, frontend, backend);
 			if (pool_is_doing_extended_query_message())
 				pool_unset_query_in_progress();
 			break;
 
-		case 'n':			/* NoData */
+		case 'n':				/* NoData */
 			status = SimpleForwardToFrontend(kind, frontend, backend);
 			if (pool_is_doing_extended_query_message())
 				pool_unset_query_in_progress();
 			break;
 
-		case 's':			/* PortalSuspended */
+		case 's':				/* PortalSuspended */
 			status = SimpleForwardToFrontend(kind, frontend, backend);
 			if (pool_is_doing_extended_query_message())
 				pool_unset_query_in_progress();
@@ -3524,8 +3523,8 @@ CopyDataRows(POOL_CONNECTION *frontend,
 			}
 
 			/*
-			 * Flush (H) or Sync (S) messages should be ignored while in
-			 * the COPY IN mode.
+			 * Flush (H) or Sync (S) messages should be ignored while in the
+			 * COPY IN mode.
 			 */
 			else if (kind == 'H' || kind == 'S')
 				continue;
@@ -5382,8 +5381,8 @@ add_sync_pending_message(void)
 static void
 handle_copy_in(POOL_QUERY_CONTEXT *query_context)
 {
-	Node		*node = query_context->parse_tree;
-	CopyStmt	*cst;
+	Node	   *node = query_context->parse_tree;
+	CopyStmt   *cst;
 
 	if (!node)
 		return;
@@ -5395,8 +5394,8 @@ handle_copy_in(POOL_QUERY_CONTEXT *query_context)
 		return;
 
 	/*
-	 * Ok, the query is COPY FROM STDIN.
-	 * Set suspend_reading_from_frontend_copy_in flag,
+	 * Ok, the query is COPY FROM STDIN. Set
+	 * suspend_reading_from_frontend_copy_in flag,
 	 */
 	pool_set_suspend_reading_from_frontend_copy_in();
 }

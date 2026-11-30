@@ -866,7 +866,7 @@ output_watchdog_info_result(PCPResultInfo * pcpResInfo, bool verbose)
 				   watchdog_info->stateName,
 				   watchdog_info->membership_status,
 				   watchdog_info->membership_status_string,
-				   watchdog_info->lifecheck_started ? "YES": "NO");
+				   watchdog_info->lifecheck_started ? "YES" : "NO");
 		}
 	}
 }

@@ -220,15 +220,14 @@ typedef struct
 	bool		waiting_for_frontend_sync;
 
 	/*
-	 * True if a non-SELECT was executed in the current pipeline since
-	 * the previous frontend Sync.
-	 * This is used only in streaming replication mode.
+	 * True if a non-SELECT was executed in the current pipeline since the
+	 * previous frontend Sync. This is used only in streaming replication
+	 * mode.
 	 */
 	bool		pipeline_write_executed;
 
 	/*
-	 * Backend participation and deferred Sync state for the current
-	 * pipeline.
+	 * Backend participation and deferred Sync state for the current pipeline.
 	 */
 	unsigned char pipeline_state;
 

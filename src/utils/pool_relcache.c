@@ -118,6 +118,7 @@ pool_search_relcache(POOL_RELCACHE *relcache, POOL_CONNECTION_POOL *backend, cha
 	void	   *result;
 	ErrorContextCallback callback;
 	pool_sigset_t oldmask;
+
 	/*
 	 * True if locked has been already acquired by others.
 	 */
@@ -288,7 +289,7 @@ pool_search_relcache(POOL_RELCACHE *relcache, POOL_CONNECTION_POOL *backend, cha
 			pool_catalog_commit_cache(backend, query, query_cache_data, query_cache_len);
 		}
 	}
-	else	/* hit shared relation cache */
+	else						/* hit shared relation cache */
 	{
 		ereport(DEBUG1,
 				(errmsg("hit query cache"),

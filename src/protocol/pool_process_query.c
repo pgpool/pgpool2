@@ -557,8 +557,8 @@ wait_for_query_response(POOL_CONNECTION *frontend, POOL_CONNECTION *backend)
 			 */
 
 			/*
-			 * Write dummy parameter status packet to check if the socket
-			 * to frontend is ok
+			 * Write dummy parameter status packet to check if the socket to
+			 * frontend is ok
 			 */
 			pool_write(frontend, "S", 1);
 			plen = sizeof(DUMMY_PARAMETER) + sizeof(DUMMY_VALUE) + sizeof(plen);
@@ -1504,11 +1504,11 @@ do_command(POOL_CONNECTION *frontend, POOL_CONNECTION *backend,
 		}
 
 		/*
-		 * It is possible that we receive a notification response ('A')
-		 * from one of backends prior to "ready for query" response if
-		 * LISTEN and NOTIFY are issued in a same connection. So we need
-		 * to save notification response to stack buffer so that we could
-		 * retrieve it later on.
+		 * It is possible that we receive a notification response ('A') from
+		 * one of backends prior to "ready for query" response if LISTEN and
+		 * NOTIFY are issued in a same connection. So we need to save
+		 * notification response to stack buffer so that we could retrieve it
+		 * later on.
 		 */
 		if (kind == 'A')
 		{
@@ -2143,8 +2143,8 @@ do_query(POOL_CONNECTION *backend, char *query, POOL_SELECT_RESULT **result)
 						memcpy(&intval, p, sizeof(int));
 						attrinfo->mod = htonl(intval);
 						p += sizeof(int);
-						p += sizeof(short); /* skip format code since we
-											 * use "text" anyway */
+						p += sizeof(short); /* skip format code since we use
+											 * "text" anyway */
 						attrinfo++;
 					}
 				}
@@ -3087,7 +3087,7 @@ read_kind_from_backend(POOL_CONNECTION *frontend, POOL_CONNECTION_POOL *backend,
 				 * collecting ReadyForQuery from all participating backends.
 				 */
 				if (pool_has_pipeline_state(
-						POOL_PIPELINE_PRIMARY_SYNC_DEFERRED))
+											POOL_PIPELINE_PRIMARY_SYNC_DEFERRED))
 					forward_deferred_sync_to_primary(backend);
 				pool_unset_ignore_till_sync();
 				pool_pending_message_query_context_dest_set(msg, msg->query_context);
@@ -3599,11 +3599,11 @@ read_kind_from_backend(POOL_CONNECTION *frontend, POOL_CONNECTION_POOL *backend,
 	 * 'describe', the message must not be pulled out so that the row
 	 * description message from backend matches the describe message.
 	 *
-	 * If an ErrorResponse is returned while processing Sync, the Sync
-	 * pending message must also be left in the queue.  This can happen when
-	 * a deferred constraint check fails while committing an implicit
-	 * transaction.  ErrorResponse processing uses the pending Sync message
-	 * to determine that Sync has already been received from the frontend.
+	 * If an ErrorResponse is returned while processing Sync, the Sync pending
+	 * message must also be left in the queue.  This can happen when a
+	 * deferred constraint check fails while committing an implicit
+	 * transaction.  ErrorResponse processing uses the pending Sync message to
+	 * determine that Sync has already been received from the frontend.
 	 */
 	if (SL_MODE && pool_is_doing_extended_query_message() && msg)
 	{
@@ -4270,14 +4270,14 @@ extract_message(POOL_CONNECTION *backend, char *error_code, char class, bool unr
 		pool_read(backend, str, len);
 
 		/*
-		 * Check error code which is formatted 'Cxxxxxx' (xxxxxx is the
-		 * error code).
+		 * Check error code which is formatted 'Cxxxxxx' (xxxxxx is the error
+		 * code).
 		 */
 		e = str;
 		while (*e)
 		{
 			if (*e == 'C')
-			{				/* specified error? */
+			{					/* specified error? */
 				is_error = (strcmp(e + 1, error_code) == 0) ? SPECIFIED_ERROR : 0;
 				break;
 			}
@@ -4318,7 +4318,7 @@ pool_process_notice_message_from_one_backend(POOL_CONNECTION *frontend,
 	POOL_CONNECTION *backend_conn = CONNECTION(backend, backend_idx);
 	char	   *e;
 	int			len,
-		datalen;
+				datalen;
 	char	   *buff;
 	char	   *errorSev = NULL;
 	char	   *errorMsg = NULL;

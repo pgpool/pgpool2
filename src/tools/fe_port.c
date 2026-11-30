@@ -47,7 +47,7 @@ static char *nowsec(void);
  * ignore errdetail() in frontend
  */
 int
-errdetail(const char *fmt,...)
+errdetail(const char *fmt, ...)
 {
 	return 0;
 }
@@ -56,18 +56,18 @@ errdetail(const char *fmt,...)
  * ignore errhint() in frontend
  */
 int
-errhint(const char *fmt,...)
+errhint(const char *fmt, ...)
 {
 	return 0;
 }
 
 void
-errfinish(int dummy,...)
+errfinish(int dummy, ...)
 {
 }
 
 void
-errmsg(const char *fmt,...)
+errmsg(const char *fmt, ...)
 {
 	va_list		ap;
 #ifdef HAVE_ASPRINTF

@@ -296,10 +296,10 @@ lifecheck_exit_handler(int sig)
 
 	/*
 	 * Flag-only handler. The lifecheck main loop will observe
-	 * lifecheck_exit_request and run the actual shutdown sequence
-	 * (forwarding the signal, reaping children, freeing memory and
-	 * exiting). pfree(), wait(), ereport() and exit(3) are not
-	 * async-signal-safe and must not run from signal context.
+	 * lifecheck_exit_request and run the actual shutdown sequence (forwarding
+	 * the signal, reaping children, freeing memory and exiting). pfree(),
+	 * wait(), ereport() and exit(3) are not async-signal-safe and must not
+	 * run from signal context.
 	 */
 	lifecheck_exit_signal = sig;
 	lifecheck_exit_request = 1;
@@ -445,9 +445,8 @@ lifecheck_main(void)
 	for (i = 0; i < LIFECHECK_GETNODE_WAIT_SEC_COUNT; i++)
 	{
 		/*
-		 * The signal handler only records the shutdown request,
-		 * so process it here while the lifecheck is still
-		 * being initialized.
+		 * The signal handler only records the shutdown request, so process it
+		 * here while the lifecheck is still being initialized.
 		 */
 		if (lifecheck_exit_request)
 			process_lifecheck_exit_request();
@@ -469,8 +468,7 @@ lifecheck_main(void)
 	while (WD_OK != is_wd_lifecheck_ready())
 	{
 		/*
-		 * Process shutdown requests received before
-		 * entering the main loop.
+		 * Process shutdown requests received before entering the main loop.
 		 */
 		if (lifecheck_exit_request)
 			process_lifecheck_exit_request();
@@ -489,6 +487,7 @@ lifecheck_main(void)
 	ereport(LOG,
 			(errmsg("watchdog: lifecheck started")));
 	LifeCheckNode *node = &gslifeCheckCluster->lifeCheckNodes[0];
+
 	node->nodeState = NODE_LIFECHECK_STARTED;
 	inform_node_status(node, "lifecheck started");
 
@@ -513,8 +512,7 @@ lifecheck_main(void)
 		MemoryContextResetAndDeleteChildren(ProcessLoopContext);
 
 		/*
-		 * Process a pending shutdown request recorded
-		 * by the signal handler.
+		 * Process a pending shutdown request recorded by the signal handler.
 		 */
 		if (lifecheck_exit_request)
 			process_lifecheck_exit_request();
@@ -527,8 +525,7 @@ lifecheck_main(void)
 		sleep(pool_config->wd_interval);
 
 		/*
-		 * Process a pending shutdown request recorded
-		 * by the signal handler.
+		 * Process a pending shutdown request recorded by the signal handler.
 		 */
 		if (lifecheck_exit_request)
 			process_lifecheck_exit_request();

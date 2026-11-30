@@ -4521,8 +4521,9 @@ standard_packet_processor(WatchdogNode *wdNode, WDPacketData *pkt)
 				/*
 				 * Verify the peer-supplied authhash before copying any peer
 				 * state into the local WatchdogNode. Otherwise a peer can
-				 * deterministically influence quorum_status / standby_nodes_count
-				 * (used by the split-brain tiebreaker) without authentication.
+				 * deterministically influence quorum_status /
+				 * standby_nodes_count (used by the split-brain tiebreaker)
+				 * without authentication.
 				 */
 				if (!verify_authhash_for_node(tempNode, authkey))
 				{

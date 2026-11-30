@@ -85,7 +85,8 @@ send_byte(char *buf, int len, PGconn *conn)
 void
 write_it(int fd, void *buf, int len)
 {
-	int errsave = errno;
+	int			errsave = errno;
+
 	errno = 0;
 	if (write(fd, buf, len) < 0)
 	{

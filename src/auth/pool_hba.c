@@ -1375,7 +1375,7 @@ recv_password_packet(POOL_CONNECTION *frontend)
 	{
 		ereport(LOG,
 				(errmsg("unexpected password response received. expected 'p' received '%c'", kind)));
-		return NULL;		/* bad message type */
+		return NULL;			/* bad message type */
 	}
 
 	if (pool_read(frontend, &rsize, sizeof(int)) < 0)

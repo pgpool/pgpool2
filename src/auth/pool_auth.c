@@ -2138,8 +2138,8 @@ static void
 forward_message_to_frontend(char kind, POOL_CONNECTION *frontend,
 							POOL_CONNECTION_POOL *backend)
 {
-	uint32			len,
-		len1 = 0;
+	uint32		len,
+				len1 = 0;
 	char	   *p = NULL;
 	char	   *p1 = NULL;
 	int			sendlen;

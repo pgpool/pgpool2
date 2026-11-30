@@ -54,25 +54,25 @@ void	   *repalloc(void *pointer, Size size);
 
 #ifdef __GNUC__
 extern int
-			errhint(const char *fmt,...)
+			errhint(const char *fmt, ...)
 			__attribute__((format(printf, 1, 2)));
 
 extern int
-			errdetail(const char *fmt,...)
+			errdetail(const char *fmt, ...)
 			__attribute__((format(printf, 1, 2)));
 
 extern void
-			errmsg(const char *fmt,...)
+			errmsg(const char *fmt, ...)
 			__attribute__((format(printf, 1, 2)));
 #else
-extern int	errhint(const char *fmt,...);
-extern int	errdetail(const char *fmt,...);
-extern void errmsg(const char *fmt,...);
+extern int	errhint(const char *fmt, ...);
+extern int	errdetail(const char *fmt, ...);
+extern void errmsg(const char *fmt, ...);
 #endif
 
 extern bool errstart(int elevel, const char *filename, int lineno,
 					 const char *funcname, const char *domain);
-extern void errfinish(int dummy,...);
+extern void errfinish(int dummy, ...);
 
 /*
  * The following defines are taken from utils/error/elog.h
@@ -149,7 +149,7 @@ typedef enum
 }			PGErrorVerbosity;
 
 /* sprintf into a palloc'd buffer --- these are in psprintf.c */
-extern char *psprintf(const char *fmt,...) pg_attribute_printf(1, 2);
+extern char *psprintf(const char *fmt, ...) pg_attribute_printf(1, 2);
 extern size_t pvsnprintf(char *buf, size_t len, const char *fmt, va_list args) pg_attribute_printf(3, 0);
 
 #endif							/* FE_PORTS */

@@ -782,6 +782,7 @@ pg_utf_dsplen(const unsigned char *s)
 {
 	return ucs_wcwidth(utf8_to_unicode(s));
 }
+
 /*
  * ISO8859-1
  */

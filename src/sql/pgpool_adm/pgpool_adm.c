@@ -684,7 +684,7 @@ _pcp_health_check_stats(PG_FUNCTION_ARGS)
 	TupleDescInitEntry(tupledesc, an++, "last_failed_health_check", TIMESTAMPOID, -1, 0);
 
 #if defined(PG_VERSION_NUM) && (PG_VERSION_NUM >= 190000)
-		TupleDescFinalize(tupledesc);
+	TupleDescFinalize(tupledesc);
 #endif
 	tupledesc = BlessTupleDesc(tupledesc);
 

@@ -54,7 +54,7 @@
 
 static int	pcp_authorize(PCPConnInfo * pcpConn, char *username, char *password);
 
-static void pcp_internal_error(PCPConnInfo * pcpConn, const char *fmt,...);
+static void pcp_internal_error(PCPConnInfo * pcpConn, const char *fmt, ...);
 
 static PCPResultInfo * _pcp_detach_node(PCPConnInfo * pcpConn, int nid, bool gracefully);
 static PCPResultInfo * _pcp_promote_node(PCPConnInfo * pcpConn, int nid, bool gracefully, bool promote);
@@ -1875,7 +1875,7 @@ pcp_set_backend_parameter(PCPConnInfo * pcpConn, char *parameter_name, char *val
  * a trailing newline, and should not be more than one line).
  */
 static void
-pcp_internal_error(PCPConnInfo * pcpConn, const char *fmt,...)
+pcp_internal_error(PCPConnInfo * pcpConn, const char *fmt, ...)
 {
 	char		msgBuf[1024];
 	va_list		args;

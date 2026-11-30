@@ -256,12 +256,14 @@ volatile sig_atomic_t reload_config_request = 0;
 static volatile sig_atomic_t sigusr1_request = 0;
 static volatile sig_atomic_t sigchld_request = 0;
 static volatile sig_atomic_t wakeup_request = 0;
-static volatile sig_atomic_t main_exit_request = 0;	/* set by exit_handler;
-												 * carries the captured signal
-												 * number (SIGTERM/INT/QUIT)
-												 * so the main loop can
-												 * perform the (non-async-safe)
-												 * shutdown work itself. */
+static volatile sig_atomic_t main_exit_request = 0; /* set by exit_handler;
+													 * carries the captured
+													 * signal number
+													 * (SIGTERM/INT/QUIT) so
+													 * the main loop can
+													 * perform the
+													 * (non-async-safe)
+													 * shutdown work itself. */
 
 static int	pipe_fds[2];		/* for delivering signals */
 
@@ -720,8 +722,8 @@ PgpoolMain(bool discard_status, bool clear_memcache_oidmaps)
 			POOL_SETMASK(&BlockSig);
 
 			/*
-			 * If a SIGTERM/SIGINT/SIGQUIT was queued by exit_handler,
-			 * service it immediately rather than waiting another tick.
+			 * If a SIGTERM/SIGINT/SIGQUIT was queued by exit_handler, service
+			 * it immediately rather than waiting another tick.
 			 */
 			if (main_exit_request)
 				do_shutdown(main_exit_request);
@@ -1361,9 +1363,9 @@ static RETSIGTYPE exit_handler(int sig)
 	if (pipe_fds[1])
 	{
 		/*
-		 * write() is async-signal-safe.  We deliberately ignore the
-		 * return value: if the pipe is full the main loop will pick the
-		 * flag up on its next select() wake-up anyway.
+		 * write() is async-signal-safe.  We deliberately ignore the return
+		 * value: if the pipe is full the main loop will pick the flag up on
+		 * its next select() wake-up anyway.
 		 *
 		 * We do not use "(void) write()" here because it warns "warning:
 		 * ignoring return value of write declared with attribute
@@ -1866,9 +1868,9 @@ failover(void)
 	exec_notice_pcp_child(&failover_context);
 
 	/*
-	* If no follow child was started, failover processing is complete.
-	* Release a waiting pcp_promote_node or pcp_detach_node command.
-	*/
+	 * If no follow child was started, failover processing is complete.
+	 * Release a waiting pcp_promote_node or pcp_detach_node command.
+	 */
 	if (Req_info->pcp_promote_node_wait && follow_pid <= 0)
 		Req_info->pcp_promote_node_wait = false;
 }
@@ -3819,14 +3821,14 @@ sync_backend_from_watchdog(void)
 			(errmsg("primary node on leader watchdog node \"%s\" is %d", backendStatus->nodeName, backendStatus->primary_node_id)));
 
 	/*
-	 * Changing the backend status and the primary node id below is a
-	 * failover performed on behalf of the leader watchdog node, so tell the
-	 * children it is in progress, as failover() does.  A child that looks up
-	 * the main or primary node in the meantime waits in
-	 * pool_virtual_main_db_node_id() until we are done or until it is killed
-	 * below.  Otherwise a child may pick a new primary node that its session
-	 * has no connection to, for example because that node was down when the
-	 * session started, and dereference a NULL connection slot.
+	 * Changing the backend status and the primary node id below is a failover
+	 * performed on behalf of the leader watchdog node, so tell the children
+	 * it is in progress, as failover() does.  A child that looks up the main
+	 * or primary node in the meantime waits in pool_virtual_main_db_node_id()
+	 * until we are done or until it is killed below.  Otherwise a child may
+	 * pick a new primary node that its session has no connection to, for
+	 * example because that node was down when the session started, and
+	 * dereference a NULL connection slot.
 	 */
 	Req_info->switching = true;
 
@@ -3912,12 +3914,13 @@ sync_backend_from_watchdog(void)
 			/*
 			 * Leader watchdog is still initialising and has not yet run
 			 * find_primary_node_repeatedly(); its primary_node_id is still
-			 * the initial sentinel -2. Do not overwrite our locally-determined
-			 * primary with the leader's stale initial state.
+			 * the initial sentinel -2. Do not overwrite our
+			 * locally-determined primary with the leader's stale initial
+			 * state.
 			 *
 			 * Without this guard, a simultaneous restart of all pgpool nodes
-			 * leaves every STANDBY watchdog with primary_node_id = -2 forever:
-			 * sync_backend_from_watchdog() is only re-invoked on
+			 * leaves every STANDBY watchdog with primary_node_id = -2
+			 * forever: sync_backend_from_watchdog() is only re-invoked on
 			 * SIG_BACKEND_SYNC_REQUIRED (raised from WD_FAILOVER_END), so
 			 * there is no normal path that resyncs once the leader's own
 			 * find_primary_node_repeatedly() completes.
