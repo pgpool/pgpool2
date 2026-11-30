@@ -1,0 +1,404 @@
+<sect1 id="release-4-8-0">
+ <title>Release 4.8.0</title>
+ <note>
+  <title>Release Date</title>
+  <simpara>2026-12-04</simpara>
+ </note>
+
+ <sect2>
+  <title>Overview</title>
+  <para>
+   This release of <productname>Pgpool-II</productname> includes the following major changes.
+  </para>
+  <itemizedlist>
+   <listitem>
+    <para>
+     Import the PostgreSQL 19 SQL parser.
+    </para>
+   </listitem>
+   <listitem>
+    <para>
+     Track recent table writes across sessions to control load balancing.
+    </para>
+   </listitem>
+   <listitem>
+    <para>
+     Obtain replication delay from an external command.
+    </para>
+   </listitem>
+   <listitem>
+    <para>
+     Reload SSL certificates without restarting <productname>Pgpool-II</productname>.
+    </para>
+   </listitem>
+   <listitem>
+    <para>
+     Send extended-query <literal>Sync</literal> only to participating backends.
+    </para>
+   </listitem>
+   <listitem>
+    <para>
+     Remove frontend/backend protocol version 2 support.
+    </para>
+   </listitem>
+  </itemizedlist>
+ </sect2>
+
+ <sect2 id="migration-4-8-0">
+  <title>Migration to Version 4.8</title>
+  <itemizedlist>
+   <listitem>
+    <!--
+    2026-11-13 [e780d9f78]
+    -->
+    <para>
+     Wait for <xref linkend="guc-failover-command"> and <xref linkend="guc-follow-primary-command"> completion and report failure in <command>pcp_promote_node -s</command> and <command>pcp_detach_node</command>. (Taiki Koshino)
+    </para>
+    <para>
+     without <literal>-g</literal> option, these commands now wait for failover and
+     any follow-primary processing to complete. If
+     <xref linkend="guc-failover-command"> or
+     <xref linkend="guc-follow-primary-command"> fails, they report an error
+     identifying the failed command, even if the backend status has already
+     changed. Scripts that invoke these commands may need to allow more time
+     and handle the new error response.
+    </para>
+    <para>
+     Regression tests <literal>034.promote_node</literal> and
+     <literal>046.detach_node</literal> cover successful operations and
+     script failures.
+    </para>
+    <para>
+     Discussion: <ulink url="https://github.com/pgpool/pgpool2/issues/147">pcp_promote_node switchover reports success when pg_rewind from follow_primary fails</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-06 [6c189588c]
+    -->
+    <para>
+     Remove frontend/backend protocol version 2 support. (Tatsuo Ishii)
+    </para>
+    <para>
+     Clients that use protocol version 2 must use a client or driver that
+     supports protocol version 3 before upgrading. PostgreSQL 14 and later
+     already reject protocol version 2.
+    </para>
+    <para>
+     Discussion: <ulink url="https://www.postgresql.org/message-id/20260625.151428.1666276852188903568.ishii%40postgresql.org">Remove frontend/backend protocol version 2</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-04-15 [366e602bc]
+    -->
+    <para>
+     Change the watchdog node-information message format. (Taiki Koshino)
+    </para>
+    <para>
+     The watchdog node-information message now includes
+     <literal>LifecheckStarted</literal>. A 4.8 node rejects a message
+     without this field.
+    </para>
+    <para>
+     Discussion: <ulink url="https://www.postgresql.org/message-id/OS9PR01MB17364604EE50807847ABB328394222%40OS9PR01MB17364.jpnprd01.prod.outlook.com">Proposal: Add lifecheck started status to pcp_watchdog_info</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-19 [e48bdd95c]
+    -->
+    <para>
+     Emit a warning at startup when watchdog is enabled but <xref linkend="guc-wd-authkey"> is empty. (Bo Peng)
+    </para>
+    <para>
+     Support for an empty <varname>wd_authkey</varname> may be removed
+     in <productname>Pgpool-II</productname> 4.9 or later.
+     Users are encouraged to configure the same non-empty authentication
+     key on all <productname>Pgpool-II</productname> nodes.
+     The following warning is logged when the key is empty:
+    </para>
+    <programlisting>
+WARNING:  watchdog authentication is disabled because wd_authkey is empty
+DETAIL:  Support for an empty wd_authkey may be removed in Pgpool-II 4.9 or later.
+HINT:  Set wd_authkey to a non-empty value on all Pgpool-II nodes.
+    </programlisting>
+    <para>
+     Discussion: <ulink url="https://git.postgresql.org/gitweb/?p=pgpool2.git;a=commitdiff;h=e48bdd95c1961832a22474f298ebfb4b71b1cdf5">Emit a warning at startup when watchdog is enabled but wd_authkey is empty.</ulink>
+    </para>
+   </listitem>
+  </itemizedlist>
+ </sect2>
+
+ <sect2>
+  <title>Changes</title>
+  <itemizedlist>
+   <listitem>
+    <!--
+    2026-11-06 [f0c5abcf1]
+    -->
+    <para>
+     Import the PostgreSQL 19 SQL parser. (Taiki Koshino)
+    </para>
+    <para>
+     Major changes of the PostgreSQL 19 parser include the following.
+    </para>
+    <itemizedlist>
+     <listitem>
+      <para>
+       Allow <literal>GROUP BY</literal> to process target-list subqueries that reference outer columns.
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       Support <literal>IGNORE NULLS</literal> and <literal>RESPECT NULLS</literal> for window functions.
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       Support <literal>INSERT ... ON CONFLICT DO SELECT ... RETURNING</literal>.
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       Add <command>REPACK</command>, which combines <command>VACUUM FULL</command> and <command>CLUSTER</command> functionality and supports <literal>CONCURRENTLY</literal>.
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       Allow <command>GRANT</command> and <command>REVOKE</command> to specify the effective role for privilege changes.
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       Allow <command>CHECKPOINT</command> to accept a list of options.
+      </para>
+     </listitem>
+    </itemizedlist>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-06-28 [243463af0]
+    2026-09-30 [17352edb1]
+    2026-09-30 [91c85223d]
+    2026-11-26 [87207817d]
+    -->
+    <para>
+     Control load balancing by tracking recently modified tables. (Nadav Shatz)
+    </para>
+    <para>
+     Set <xref linkend="guc-disable-load-balance-on-write"> to
+     <literal>dml_adaptive_global</literal> to track recently modified tables
+     across sessions. Reads of a tracked table are temporarily routed to the
+     primary. The tracking period is based on observed replication delay.
+     Regression tests cover table tracking with and without watchdog. The
+     documentation also describes shared-memory sizing and eviction.
+     Related regression tests: <literal>043.track_table_mutation</literal>,
+     <literal>044.track_table_mutation_watchdog</literal>.
+    </para>
+    <itemizedlist>
+     <listitem>
+      <para>
+       <xref linkend="guc-track-table-mutation-ttl-factor"> Multiplies the observed replication delay to determine how long to track a table. The default is 5.0.
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       <xref linkend="guc-track-table-mutation-max-staleness"> Caps how long a table can continuously force reads to the primary. The default is 60000 milliseconds.
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       <xref linkend="guc-track-table-mutation-cold-start-duration"> Sets how long queries are routed to the primary after a child starts or the local watchdog becomes leader. The default is 2000 milliseconds.
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       <xref linkend="guc-track-table-mutation-table-buckets"> Sets the number of hash buckets. The default is 1024.
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       <xref linkend="guc-track-table-mutation-table-size"> Sets the maximum number of tables that can be tracked at once. The default is 2048.
+      </para>
+     </listitem>
+    </itemizedlist>
+    <para>
+     Discussion: <ulink url="https://www.postgresql.org/message-id/flat/20260407.181009.1762204033074164841.ishii%40postgresql.org#58c139c1a7f8d5562865921d0733667b">Proposal: Recent mutated table tracking in memory</ulink>
+    </para>
+    <para>
+     Discussion: <ulink url="https://www.postgresql.org/message-id/CACeKOO1v6%2BKiK-qns_37zCz7YYxJ6Zi_xKaLAuQcjkYQcjQu2Q%40mail.gmail.com">[PATCH] Two small track_table_mutation follow-ups: doc figures and unused counters</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-01-06 [53844460f]
+    2026-01-07 [aefe34a3f]
+    -->
+    <para>
+     Allow an external command to provide replication delay. (Nadav Shatz)
+    </para>
+    <para>
+     This feature is useful with PostgreSQL-compatible backends that do not provide <structname>pg_stat_replication</structname>.
+     Related regression test: <literal>041.external_replication_delay</literal>.
+    </para>
+    <itemizedlist>
+     <listitem>
+      <para>
+       <xref linkend="guc-replication-delay-source-cmd"> Specifies a command that receives standby addresses as <literal>hostname:port</literal> arguments and writes one delay per standby in milliseconds to standard output, in argument order. An empty value (the default) uses the built-in queries.
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       <xref linkend="guc-replication-delay-source-timeout"> Sets how many seconds Pgpool-II waits for the command to finish. The default is 10 seconds.
+      </para>
+     </listitem>
+    </itemizedlist>
+    <para>
+     Discussion: <ulink url="https://www.postgresql.org/message-id/CACeKOO2E6cuCOQGFzq8i0%2BpFwi%3DJG4deiapHGkShjMjbn_-6tw%40mail.gmail.com">Proposal: recent access based routing for primary-replica setups</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-04-18 [931a37e7f]
+    -->
+    <para>
+     Reload SSL certificates and settings on <literal>SIGHUP</literal>. (Bob Ross)
+    </para>
+    <para>
+     New connections can use rotated certificates and keys without restarting
+     <productname>Pgpool-II</productname>. Existing TLS connections continue using their established
+     sessions. Changing the <xref linkend="guc-ssl"> enable switch still
+     requires a restart. Regression tests cover configuration reload and CA
+     rotation.
+     Related regression test: <literal>042.ssl_reload</literal>.
+    </para>
+    <para>
+     Discussion: <ulink url="https://www.postgresql.org/message-id/flat/CAHtZvrddqfbnERYY_DqgURWCjuXeTjM0y08k-ZP_B0bAHYx2ag%40mail.gmail.com">Rotate SSL certificates on reload (SIGHUP) without restart</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-01-06 [a350afd70]
+    2026-05-01 [da7ec78f3]
+    -->
+    <para>
+     Send <literal>Sync</literal> only to necessary backends. (Tatsuo Ishii)
+    </para>
+    <para>
+     <productname>Pgpool-II</productname> tracks the backends that received extended-query messages,
+     including internal queries that still require synchronization. It sends
+     <literal>Sync</literal> and waits for <literal>ReadyForQuery</literal>
+     on those backends, reducing unnecessary round trips.
+     Related regression tests: <literal>039.log_backend_messages</literal>,
+     <literal>120.memory_leak_extended_memqcache</literal>,
+     <literal>130.declare</literal>.
+    </para>
+    <para>
+     Discussion: <ulink url="https://www.postgresql.org/message-id/20251225.162600.1040566325464308671.ishii%40postgresql.org">Feature: reduce sync messages</ulink>
+    </para>
+    <para>
+     Discussion: <ulink url="https://www.postgresql.org/message-id/20260430.191509.901412343921235299.ishii%40postgresql.org">120.memory_leak_extended_memqcache fails on master</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2025-12-17 [bd6379760]
+    -->
+    <para>
+     Add sync message logging to <xref linkend="guc-log-per-node-statement"> and <xref linkend="guc-notice-per-node-statement">. (Tatsuo Ishii)
+    </para>
+    <para>
+     <xref linkend="guc-log-per-node-statement"> and
+     <xref linkend="guc-notice-per-node-statement"> can show which backends
+     receive each <literal>Sync</literal>.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-04-15 [366e602bc]
+    -->
+    <para>
+     Add Lifecheck Started status to <command>pcp_watchdog_info</command>. (Taiki Koshino)
+    </para>
+    <para>
+     The <literal>Lifecheck Started</literal> field shows whether lifecheck
+     has started on each watchdog node.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-05-06 [bf7e2d86c]
+    -->
+    <para>
+     Update the built-in SSL Diffie-Hellman parameters. (Tatsuo Ishii)
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-09-30 [a03079a11]
+    -->
+    <para>
+     Report replication delay as <literal>-1</literal> for down standby nodes. (Taiki Koshino)
+    </para>
+    <para>
+     <command>SHOW POOL_NODES</command> and <command>pcp_node_info</command>
+     now report <literal>-1</literal> when a standby is down or detached,
+     avoiding a stale measurement in the output.
+     Related regression test: <literal>003.failover</literal>.
+    </para>
+    <para>
+     Discussion: <ulink url="https://github.com/pgpool/pgpool2/issues/131">Inconsistent and very high replication delay</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-07-31 [8403a4a09]
+    -->
+    <para>
+     Add a sleep command to <command>pgproto</command>. (Tatsuo Ishii)
+    </para>
+    <para>
+     The <literal>s</literal> command pauses the script for the specified
+     number of milliseconds, allowing PostgreSQL activity to be inspected
+     between protocol messages.
+    </para>
+    <para>
+     Discussion: <ulink url="https://www.postgresql.org/message-id/20260729.095613.1477575373912540234.ishii%40postgresql.org">Add a sleep command to pgproto</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-06 [1f40c4fe7]
+    2026-11-09 [178b06ff3]
+    -->
+    <para>
+     Add a protocol version 2 test mode to <command>pgproto</command>. (Tatsuo Ishii)
+    </para>
+    <para>
+     The <option>--test-v2</option> option sends a version 2 startup packet
+     and reads the server response.
+    </para>
+    <para>
+     The <literal>045.remove_proto_v2</literal> regression test uses
+     <command>pgproto</command> with <option>--test-v2</option> to verify
+     that <productname>Pgpool-II</productname> rejects version 2 connections.
+    </para>
+   </listitem>
+
+  </itemizedlist>
+ </sect2>
+</sect1>

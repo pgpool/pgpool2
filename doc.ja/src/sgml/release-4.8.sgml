@@ -1,0 +1,383 @@
+<sect1 id="release-4-8-0">
+ <title>リリース 4.8.0</title>
+ <note>
+  <title>リリース日</title>
+  <simpara>2026-12-04</simpara>
+ </note>
+
+ <sect2>
+  <title>概要</title>
+  <para>
+   このリリースの主な変更点は以下のとおりです。
+  </para>
+  <itemizedlist>
+   <listitem>
+    <para>
+     PostgreSQL 19のSQLパーサーを取り込みました。
+    </para>
+   </listitem>
+   <listitem>
+    <para>
+     セッションをまたいで最近更新されたテーブルを追跡し、負荷分散を制御できるようになりました。
+    </para>
+   </listitem>
+   <listitem>
+    <para>
+     外部コマンドからレプリケーション遅延を取得できるようになりました。
+    </para>
+   </listitem>
+   <listitem>
+    <para>
+     Pgpool-IIを再起動せずにSSL証明書を再読み込みできるようになりました。
+    </para>
+   </listitem>
+   <listitem>
+    <para>
+     拡張問い合わせの<literal>Sync</literal>を処理に参加したバックエンドに絞って送るようになりました。
+    </para>
+   </listitem>
+   <listitem>
+    <para>
+     クライアント／バックエンド間のプロトコルバージョン2のサポートを廃止しました。
+    </para>
+   </listitem>
+  </itemizedlist>
+ </sect2>
+
+ <sect2 id="migration-4-8-0">
+  <title>バージョン4.8への移行</title>
+  <itemizedlist>
+
+   <listitem>
+    <!--
+    2026-11-13 [e780d9f78]
+    -->
+    <para>
+     <command>pcp_promote_node -s</command>と<command>pcp_detach_node</command>で、
+     <xref linkend="guc-failover-command">と<xref linkend="guc-follow-primary-command">の完了を待ち、失敗時にエラーを返すようになりました。(Taiki Koshino)
+    </para>
+    <para>
+     <literal>-g</literal>オプションを指定しない場合、これらのコマンドはフェイルオーバと、実行される場合は後続の処理が完了するまで待機します。
+     <xref linkend="guc-failover-command">または<xref linkend="guc-follow-primary-command">が失敗した場合は、
+     バックエンドの状態がすでに変わっていても、失敗したコマンドを示すエラーが返ります。
+     これらのコマンドを呼び出すスクリプトでは、待ち時間の延長と新しいエラー応答への対応が必要になる場合があります。
+    </para>
+    <para>
+     回帰テスト<literal>034.promote_node</literal>と<literal>046.detach_node</literal>では、
+     正常終了とスクリプトの失敗を確認します。
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://github.com/pgpool/pgpool2/issues/147">pcp_promote_node switchover reports success when pg_rewind from follow_primary fails</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-06 [6c189588c]
+    -->
+    <para>
+     クライアント／バックエンド間のプロトコルバージョン2のサポートを廃止しました。(Tatsuo Ishii)
+    </para>
+    <para>
+     プロトコルバージョン2を使用している場合は、アップグレードの前にバージョン3に対応するクライアントまたはドライバに切り替えてください。PostgreSQL
+     14以降もバージョン2の接続を拒否します。
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://www.postgresql.org/message-id/20260625.151428.1666276852188903568.ishii%40postgresql.org">Remove frontend/backend protocol version 2</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-04-15 [366e602bc]
+    -->
+    <para>
+     Watchdogのノード情報メッセージの形式が変わりました。(Taiki Koshino)
+    </para>
+    <para>
+     Watchdogのノード情報メッセージに<literal>LifecheckStarted</literal>が追加されました。4.8のノードは、この項目がないメッセージを拒否します。
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://www.postgresql.org/message-id/OS9PR01MB17364604EE50807847ABB328394222%40OS9PR01MB17364.jpnprd01.prod.outlook.com">Proposal: Add lifecheck started status to pcp_watchdog_info</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-19 [e48bdd95c]
+    -->
+    <para>
+     watchdogが有効で<xref linkend="guc-wd-authkey">が空の場合、起動時に警告を出力するようになりました。(Bo Peng)
+    </para>
+    <para>
+     空の<varname>wd_authkey</varname>のサポートは、<productname>Pgpool-II</productname> 4.9以降で削除される可能性があります。
+     すべての<productname>Pgpool-II</productname>ノードに、同一の空でない認証キーを設定することを推奨します。
+     キーが空の場合、以下の警告がログに出力されます。
+    </para>
+    <programlisting>
+WARNING:  watchdog authentication is disabled because wd_authkey is empty
+DETAIL:  Support for an empty wd_authkey may be removed in Pgpool-II 4.9 or later.
+HINT:  Set wd_authkey to a non-empty value on all Pgpool-II nodes.
+    </programlisting>
+    <para>
+     ディスカッション: <ulink url="https://git.postgresql.org/gitweb/?p=pgpool2.git;a=commitdiff;h=e48bdd95c1961832a22474f298ebfb4b71b1cdf5">Emit a warning at startup when watchdog is enabled but wd_authkey is empty.</ulink>
+    </para>
+   </listitem>
+  </itemizedlist>
+ </sect2>
+
+ <sect2>
+  <title>変更点</title>
+  <itemizedlist>
+
+   <listitem>
+    <!--
+    2026-11-06 [f0c5abcf1]
+    -->
+    <para>
+     PostgreSQL 19のSQLパーサーを取り込みました。(Taiki Koshino)
+    </para>
+    <para>
+     PostgreSQL 19パーサーの主な変更点は以下の通りです。
+    </para>
+    <itemizedlist>
+     <listitem>
+      <para>
+       外側の列を参照するSELECTリスト内のサブクエリを<literal>GROUP BY</literal>で扱えるようにしました。
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       ウィンドウ関数で<literal>IGNORE NULLS</literal>と<literal>RESPECT NULLS</literal>を指定できます。
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       <literal>INSERT ... ON CONFLICT DO SELECT ... RETURNING</literal>をサポートしました。
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       <command>VACUUM FULL</command>と<command>CLUSTER</command>の機能を統合し、<literal>CONCURRENTLY</literal>も指定できる<command>REPACK</command>を追加しました。
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       <command>GRANT</command>と<command>REVOKE</command>で権限の変更を行う実効ロールを指定できます。
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       <command>CHECKPOINT</command>にオプションの一覧を指定できます。
+      </para>
+     </listitem>
+    </itemizedlist>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-06-28 [243463af0]
+    2026-09-30 [17352edb1]
+    2026-09-30 [91c85223d]
+    2026-11-26 [87207817d]
+    -->
+    <para>
+     直近で更新されたテーブルを追跡して負荷分散を制御できるようになりました。(Nadav Shatz)
+    </para>
+    <para>
+     <xref
+     linkend="guc-disable-load-balance-on-write">を<literal>dml_adaptive_global</literal>に設定すると、セッションをまたいで最近更新されたテーブルを追跡します。追跡中のテーブルへの読み取りは一時的にプライマリに送られます。追跡期間は観測したレプリケーション遅延に基づきます。Watchdogの有無それぞれについて回帰テストを追加し、共有メモリの使用量とエントリの削除についても説明しています。
+     関連する回帰テストは<literal>043.track_table_mutation</literal>、
+     <literal>044.track_table_mutation_watchdog</literal>です。
+    </para>
+    <itemizedlist>
+     <listitem>
+      <para>
+       <xref linkend="guc-track-table-mutation-ttl-factor"> 観測したレプリケーション遅延に掛ける係数で、テーブルの追跡期間を決めます。デフォルトは5.0です。
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       <xref linkend="guc-track-table-mutation-max-staleness"> テーブルの読み取りを連続してプライマリへ送る期間の上限です。デフォルトは60000ミリ秒です。
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       <xref linkend="guc-track-table-mutation-cold-start-duration"> 子プロセスの起動時やローカルのWatchdogがリーダーになったときに、問い合わせをプライマリへ送る期間です。デフォルトは2000ミリ秒です。
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       <xref linkend="guc-track-table-mutation-table-buckets"> 追跡用ハッシュテーブルのバケット数です。デフォルトは1024です。
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       <xref linkend="guc-track-table-mutation-table-size"> 同時に追跡できるテーブル数の上限です。デフォルトは2048です。
+      </para>
+     </listitem>
+    </itemizedlist>
+    <para>
+     ディスカッション: <ulink url="https://www.postgresql.org/message-id/flat/20260407.181009.1762204033074164841.ishii%40postgresql.org#58c139c1a7f8d5562865921d0733667b">Proposal: Recent mutated table tracking in memory</ulink>
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://www.postgresql.org/message-id/CACeKOO1v6%2BKiK-qns_37zCz7YYxJ6Zi_xKaLAuQcjkYQcjQu2Q%40mail.gmail.com">[PATCH] Two small track_table_mutation follow-ups: doc figures and unused counters</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-01-06 [53844460f]
+    2026-01-07 [aefe34a3f]
+    -->
+    <para>
+     外部コマンドからレプリケーション遅延を取得できるようになりました。(Nadav Shatz)
+    </para>
+    <para>
+     この機能は<structname>pg_stat_replication</structname>を提供しないPostgreSQL互換のバックエンドで利用できます。
+     関連する回帰テストは<literal>041.external_replication_delay</literal>です。
+    </para>
+    <itemizedlist>
+     <listitem>
+      <para>
+       <xref linkend="guc-replication-delay-source-cmd"> スタンバイのアドレスを<literal>hostname:port</literal>形式の引数で受け取り、各スタンバイの遅延を引数の順にミリ秒単位で標準出力へ返すコマンドを指定します。デフォルトの空文字列では組み込みの問い合わせを使います。
+      </para>
+     </listitem>
+     <listitem>
+      <para>
+       <xref linkend="guc-replication-delay-source-timeout"> 外部コマンドの終了を待つ時間を秒単位で指定します。デフォルトは10秒です。
+      </para>
+     </listitem>
+    </itemizedlist>
+    <para>
+     ディスカッション: <ulink url="https://www.postgresql.org/message-id/CACeKOO2E6cuCOQGFzq8i0%2BpFwi%3DJG4deiapHGkShjMjbn_-6tw%40mail.gmail.com">Proposal: recent access based routing for primary-replica setups</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-04-18 [931a37e7f]
+    -->
+    <para>
+     <literal>SIGHUP</literal>でSSL証明書と関連設定を再読み込みできるようになりました。(Bob Ross)
+    </para>
+    <para>
+     Pgpool-IIを再起動せずに、新規接続で更新した証明書や秘密鍵を使えます。既存のTLS接続は確立済みのセッションを使い続けます。<xref
+     linkend="guc-ssl">の有効・無効の変更には再起動が必要です。設定の再読み込みとCA証明書の切り替えを回帰テストで確認します。
+     関連する回帰テストは<literal>042.ssl_reload</literal>です。
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://www.postgresql.org/message-id/flat/CAHtZvrddqfbnERYY_DqgURWCjuXeTjM0y08k-ZP_B0bAHYx2ag%40mail.gmail.com">Rotate SSL certificates on reload (SIGHUP) without restart</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-01-06 [a350afd70]
+    2026-05-01 [da7ec78f3]
+    -->
+    <para>
+     拡張問い合わせの<literal>Sync</literal>を、処理に参加したバックエンドに絞って送るようになりました。(Tatsuo
+     Ishii)
+    </para>
+    <para>
+     Pgpool-IIは拡張問い合わせを送ったバックエンドを記録します。同期が必要な内部問い合わせも追跡し、対象のバックエンドに<literal>Sync</literal>を送って<literal>ReadyForQuery</literal>を待ちます。これにより不要な通信の往復を減らせます。
+     関連する回帰テストは<literal>039.log_backend_messages</literal>、
+     <literal>120.memory_leak_extended_memqcache</literal>、
+     <literal>130.declare</literal>です。
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://www.postgresql.org/message-id/20251225.162600.1040566325464308671.ishii%40postgresql.org">Feature: reduce sync messages</ulink>
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://www.postgresql.org/message-id/20260430.191509.901412343921235299.ishii%40postgresql.org">120.memory_leak_extended_memqcache fails on master</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2025-12-17 [bd6379760]
+    -->
+    <para>
+     ノードごとの問い合わせログに<literal>Sync</literal>を出力できるようになりました。(Tatsuo Ishii)
+    </para>
+    <para>
+     <xref linkend="guc-log-per-node-statement">と<xref linkend="guc-notice-per-node-statement">で、<literal>Sync</literal>の送信先を確認できます。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-04-15 [366e602bc]
+    -->
+    <para>
+     <command>pcp_watchdog_info</command>で死活監視の開始状態を表示するようになりました。(Taiki
+     Koshino)
+    </para>
+    <para>
+     <literal>Lifecheck Started</literal>欄で、各Watchdogノードの死活監視が開始済みか確認できます。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-05-06 [bf7e2d86c]
+    -->
+    <para>
+     組み込みのSSL用Diffie-Hellmanパラメータを更新しました。(Tatsuo Ishii)
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-09-30 [a03079a11]
+    -->
+    <para>
+     停止中のスタンバイのレプリケーション遅延を<literal>-1</literal>と表示するようにしました。(Taiki Koshino)
+    </para>
+    <para>
+     <command>SHOW
+     POOL_NODES</command>と<command>pcp_node_info</command>では、スタンバイが停止中または切り離されているとき、古い測定値の表示を避けるため<literal>-1</literal>を返します。
+     関連する回帰テストは<literal>003.failover</literal>です。
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://github.com/pgpool/pgpool2/issues/131">Inconsistent and very high replication delay</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-07-31 [8403a4a09]
+    -->
+    <para>
+     <command>pgproto</command>に待機コマンドを追加しました。(Tatsuo Ishii)
+    </para>
+    <para>
+     <literal>s</literal>コマンドは指定したミリ秒数だけスクリプトを一時停止します。
+     プロトコルメッセージの送信の合間にPostgreSQLの状態を確認できます。
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://www.postgresql.org/message-id/20260729.095613.1477575373912540234.ishii%40postgresql.org">Add a sleep command to pgproto</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-06 [1f40c4fe7]
+    2026-11-09 [178b06ff3]
+    -->
+    <para>
+     <command>pgproto</command>にプロトコルバージョン2のテストモードを追加しました。(Tatsuo Ishii)
+    </para>
+    <para>
+     <option>--test-v2</option>オプションはバージョン2の起動パケットを送信し、サーバの応答を読み取ります。
+    </para>
+    <para>
+     回帰テスト<literal>045.remove_proto_v2</literal>では、<command>pgproto</command>の<option>--test-v2</option>を使い、
+     <productname>Pgpool-II</productname>がバージョン2の接続を拒否することを確認します。
+    </para>
+   </listitem>
+
+  </itemizedlist>
+ </sect2>
+</sect1>
