@@ -21,6 +21,7 @@ AlterDatabaseSetStmt
 AlterDatabaseStmt
 AlterDefaultPrivilegesStmt
 AlterDomainStmt
+AlterDomainType
 AlterEnumStmt
 AlterEventTrigStmt
 AlterExtensionContentsStmt
@@ -199,6 +200,7 @@ FAILOVER_CONTEXT
 FILE
 FUNC_VOLATILE_PROPERTY
 FetchDirection
+FetchDirectionKeywords
 FetchStmt
 FieldSelect
 FieldStore
@@ -334,6 +336,7 @@ OnConflictClause
 OnConflictExpr
 OpExpr
 OverridingKind
+PCPWDNodeInfo
 PCP_CONNECTION
 PER_NODE_STAT
 PGPing
@@ -428,6 +431,8 @@ PsqlScanQuoteType
 PsqlScanResult
 PsqlScanState
 PsqlScanStateData
+PublicationAllObjSpec
+PublicationAllObjType
 PublicationObjSpec
 PublicationObjSpecType
 PublicationTable
@@ -455,6 +460,8 @@ ReindexStmt
 RelFileNumber
 RelabelType
 RenameStmt
+RepackCommand
+RepackStmt
 ReplicaIdentityStmt
 ResTarget
 ReturnStmt
@@ -548,6 +555,7 @@ VariableSetStmt
 VariableShowStmt
 ViewCheckOption
 ViewStmt
+WaitStmt
 WCOKind
 WDClusterLeaderInfo
 WDCommandData
