@@ -73,7 +73,6 @@ static void initialize_variables_with_default(struct config_generic *gconf);
 static bool config_enum_lookup_by_name(struct config_enum *record, const char *value, int *retval);
 
 static bool parameter_exists(ConfigVariable *head, const char *name);
-void reset_removed_parameters(ConfigVariable *head, ConfigContext context);
 static void build_variable_groups(void);
 static void build_config_variables(void);
 static void initialize_config_gen(struct config_generic *gen);
