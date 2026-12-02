@@ -28,7 +28,7 @@ command(const char *cmd)
 
 	if (sscanf(cmd, "pset %s %s", name, value) == 2)
 	{
-		else if (strcmp(name, "server_version") == 0)
+		if (strcmp(name, "server_version") == 0)
 		{
 			parser_set_param(name, value);
 			fprintf(stdout, "pset %d\n", server_version_num);
