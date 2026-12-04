@@ -3699,8 +3699,16 @@ setConfigOptionVar(struct config_generic *record, const char *name, int index_va
 
 				if (value != NULL)
 				{
-					newval = eval_logical(value);
+					int			result = eval_logical(value);
 
+					if (result < 0)
+					{
+						ereport(elevel,
+								(errmsg("parameter \"%s\" requires a Boolean value",
+										name)));
+						return false;
+					}
+					newval = (result == 1);
 				}
 				else if (source == PGC_S_DEFAULT)
 				{
