@@ -1,6 +1,444 @@
 <!-- doc/src/sgml/release-4.4.sgml -->
 <!-- See header comment in release.sgml about typical markup -->
 
+<sect1 id="release-4-4-19">
+ <title>Release 4.4.19</title>
+ <note>
+  <title>Release Date</title>
+  <simpara>2026-12-10</simpara>
+ </note>
+
+ <sect2>
+  <title>Bug fixes</title>
+  <itemizedlist>
+   <listitem>
+    <!--
+    2026-12-05 [7d75ec9d5]
+    -->
+    <para>
+     Fix <command>PGPOOL SET</command> accepting invalid values for boolean parameters. (Rojalin Swain)
+    </para>
+    <para>
+     Reject invalid boolean values instead of silently turning the parameter
+     <literal>on</literal>, keeping the current setting. The same check applies
+     to <filename>pgpool.conf</filename> invalid values are reported as
+     <literal>FATAL</literal> at startup or <literal>WARNING</literal> on reload.
+    </para>
+    <para>
+     Problem reported by Ajit Tripathi and patch provided by Rojalin Swain.
+    </para>
+    <para>
+     Discussion: <ulink url="https://github.com/pgpool/pgpool2/issues/189">PGPOOL SET accepts invalid values for boolean parameters and silently sets them to on #189</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-12-01 [2292f6b20]
+    -->
+    <para>
+     Remove redundant declaration of <function>reset_removed_parameters()</function>. (Taiki Koshino)
+    </para>
+    <para>
+     The function is already declared in
+     <filename>pool_config_variables.h</filename>, which
+     <filename>pool_config_variables.c</filename> includes.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-12-01 [e57adb1c8]
+    -->
+    <para>
+     Fix heap overflow when a Unix-domain socket path is skipped as too long. (Jakub Jirutka)
+    </para>
+    <para>
+     When building Unix-domain socket addresses from
+     <xref linkend="guc-unix-socket-directories"> and
+     <xref linkend="guc-pcp-socket-dir">, skipping a too long path followed by
+     a valid one could cause a heap buffer overflow and leave uninitialized
+     array entries. Write the new address to the first free slot.
+    </para>
+    <para>
+     Patch provided by Jakub Jirutka.
+    </para>
+    <para>
+     Discussion: <ulink url="https://www.postgresql.org/message-id/20261128.182312.305787946098028286.ishii%40postgresql.org">Heap overflow when a Unix-domain socket path is skipped as too long</ulink>
+    </para>
+    <para>
+     Discussion: <ulink url="https://github.com/pgpool/pgpool2/pull/185">Fix heap overflow when a Unix-domain socket path is skipped as too long. #185</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-28 [5dd0590c8]
+    -->
+    <para>
+     Fix possible crash caused by <function>parse_before_bind()</function>. (Nathan J Mehl (n-oden))
+    </para>
+    <para>
+     <function>pool_query_context_shallow_copy()</function> copied only pointers
+     to original_query and parse_tree.
+     Subsequent processing could use these after they were freed, causing
+     segfaults. Copy their actual contents instead.
+    </para>
+    <para>
+     Patch provided by Nathan J Mehl (n-oden).
+    </para>
+    <para>
+     Discussion: <ulink url="https://github.com/pgpool/pgpool2/issues/179">Use-after-free of the parse tree after parse_before_bind() (SIGSEGV in Bind/Execute) #179</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-25 [f53fc6ec4]
+    -->
+    <para>
+     Fix <literal>pgpool_regclass</literal> compilation error with <productname>PostgreSQL</productname> 19. (Bo Peng)
+    </para>
+    <para>
+     In <productname>PostgreSQL</productname> 19, the declaration of
+     <function>get_database_name()</function> has been moved from
+     <filename>commands/dbcommands.h</filename> to
+     <filename>utils/lsyscache.h</filename>.
+    </para>
+    <para>
+     Include <filename>utils/lsyscache.h</filename> in
+     <filename>pgpool-regclass.c</filename> to fix the compilation error.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-24 [8529680ff]
+    -->
+    <para>
+     Bound <literal>Describe</literal> and <literal>Close</literal> body length and require NUL-terminated name. (Emond Papegaaij)
+    </para>
+    <para>
+     The <literal>Describe</literal>('D') and
+     <literal>Close</literal>('C') extended-protocol handlers take the
+     incoming body verbatim from the front-end without checking the minimum
+     length or <literal>NUL</literal> termination, causing out-of-bounds
+     reads from the heap.
+    </para>
+    <para>
+     Add a single minimum-length and NUL-presence guard at the top of each
+     handler.
+    </para>
+    <para>
+     Patch provided by Emond Papegaaij.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-24 [15785c0c4]
+    -->
+    <para>
+     Bound <literal>Execute</literal> body length and require NUL-terminated portal name. (Emond Papegaaij)
+    </para>
+    <para>
+     <function>Execute()</function> receives the message body verbatim from
+     <function>ProcessFrontendResponse()</function> and does not re-validate it. A
+     frontend can send a short body that causes out-of-bounds reads from the
+     heap.
+    </para>
+    <para>
+     Add two inline checks at the top of <function>Execute()</function>: reject
+     when <varname>len</varname> is less than 5, and require the portal-name
+     <literal>NUL</literal> to be present before the trailing
+     <literal>int32</literal>.
+    </para>
+    <para>
+     Patch provided by Emond Papegaaij.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-18 [1f41e77e8]
+    -->
+    <para>
+     Fix typo in <command>pgproto</command>'s error message. (Tatsuo Ishii)
+    </para>
+    <para>
+     Fix a copy and paste mistake in the error message.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-14 [1a20cfe49]
+    -->
+    <para>
+     Fix <function>terminate_all_childrens()</function> to not block in <function>waitpid()</function>. (Tatsuo Ishii)
+    </para>
+    <para>
+     <function>terminate_all_childrens()</function> waits for a child to exit
+     using <function>waitpid()</function> without the <literal>WNOHANG</literal>
+     option. This could hang in <function>waitpid()</function>. Use
+     <literal>WNOHANG</literal> to avoid the hang.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-14 [4e05d274b]
+    -->
+    <para>
+     Fix <literal>Describe</literal> to not raise a <literal>FATAL</literal> error with nonexistent prepared statement. (Tatsuo Ishii)
+    </para>
+    <para>
+     Previously <function>Describe()</function> threw a <literal>FATAL</literal>
+     error (and disconnected the session) if a nonexistent prepared statement
+     was provided. This is incompatible with
+     <productname>PostgreSQL</productname> since it returns an
+     <literal>ERROR</literal> response and clients can continue the session in
+     this case.
+    </para>
+    <para>
+     To fix this, create a dummy query context so that the
+     <literal>Describe</literal> message is sent to the primary node and an
+     error response is returned from <productname>PostgreSQL</productname>.
+    </para>
+    <para>
+     Problem reported by apkipa.
+    </para>
+    <para>
+     Discussion: <ulink url="https://github.com/pgpool/pgpool2/issues/169">Pgpool closes a frontend connection after a Describe of a nonexistent named prepared statement #169</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-13 [4bb2e86b2]
+    -->
+    <para>
+     Fix segfault when a watchdog sync changes the primary under running children. (Emond Papegaaij)
+    </para>
+    <para>
+     <function>sync_backend_from_watchdog()</function> applies a failover
+     performed by the leader watchdog node. Unlike
+     <function>failover()</function> it did not set
+     Req_info->switching, so a child processing a query
+     meanwhile could get the new primary node and dereference a
+     <literal>NULL</literal> connection slot.
+    </para>
+    <para>
+     Set Req_info->switching while syncing, as <function>failover()</function>
+     does, so children wait for the sync to finish or to be killed.
+     Raise the failover interrupt when the sync ends with requests queued.
+    </para>
+    <para>
+     Patch provided by Emond Papegaaij.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-21 [4608d80dd]
+    -->
+    <para>
+     Fix extended-protocol <command>DISCARD ALL</command> and statement reuse after <command>DISCARD PLANS</command>. (Taiki Koshino)
+    </para>
+    <para>
+     Defer <command>DISCARD ALL</command> cleanup to avoid a
+     "no query context" error and session disconnection.
+     Preserve prepared statement records after <command>DISCARD PLANS</command>
+     so that subsequent <literal>Bind</literal> messages can reuse them.
+    </para>
+    <para>
+     Problem reported by apkipa.
+    </para>
+    <para>
+     Discussion: <ulink url="https://github.com/pgpool/pgpool2/issues/175">Pgpool closes the frontend for extended-protocol DISCARD ALL #175</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-21 [ff50334b4]
+    -->
+    <para>
+     Fix <literal>SQLSTATE</literal> for <literal>Bind</literal> referencing a nonexistent prepared statement. (Taiki Koshino)
+    </para>
+    <para>
+     Return SQLSTATE <literal>26000</literal>
+     (<literal>invalid_sql_statement_name</literal>) instead of
+     <literal>XX000</literal> when <literal>Bind</literal> references a
+     nonexistent prepared statement, matching
+     <productname>PostgreSQL</productname>.
+    </para>
+    <para>
+     Discussion: <ulink url="https://github.com/pgpool/pgpool2/issues/180">Bind returns XX000 instead of 26000 for a nonexistent prepared statement #180</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-01 [a0a3f8ed7]
+    -->
+    <para>
+     Fix lifecheck buffer overrun. (Tatsuo Ishii)
+    </para>
+    <para>
+     Align the state-name buffer sizes in watchdog lifecheck to prevent
+     possible buffer overruns. Also replace <function>strcpy()</function>
+     with <function>strlcpy()</function> and correct the size of
+     <varname>WDNodeInfo.nodeName</varname>.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-09-29 [2a7eb6ed3]
+    -->
+    <para>
+     Reject negative read length in <function>pool_read2()</function>. (Tatsuo Ishii)
+    </para>
+    <para>
+     Reject negative read lengths in <function>pool_read2()</function>.
+     Malformed backend messages could otherwise cause data from a
+     previous response on the same connection to be forwarded to the
+     frontend. Zero-length reads retain their existing behavior.
+    </para>
+    <para>
+     Problem reported by Emond Papegaaij and Claude code.
+    </para>
+   </listitem>
+  </itemizedlist>
+ </sect2>
+
+ <sect2>
+  <title>Documents</title>
+  <itemizedlist>
+   <listitem>
+    <!--
+    2026-11-24 [e86f8540e]
+    -->
+    <para>
+     Clarify that changes to <filename>pool_hba.conf</filename> can be applied by reloading the configuration. (Bo Peng)
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-22 [f47c29900]
+    -->
+    <para>
+     Add restriction on libpq's <varname>target_session_attrs</varname>. (Tatsuo Ishii)
+    </para>
+    <para>
+     Clarify why <productname>Pgpool-II</productname> cannot handle
+     <varname>target_session_attrs</varname> well.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-22 [d9e60a127]
+    -->
+    <para>
+     Modify release note for an incorrect contributor name. (Taiki Koshino)
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-19 [ff427e164]
+    -->
+    <para>
+     Enhance note of <xref linkend="guc-allow-clear-text-frontend-auth">. (Tatsuo Ishii)
+    </para>
+    <para>
+     This commit clarifies the note of
+     <xref linkend="guc-allow-clear-text-frontend-auth"> when
+     <xref linkend="guc-enable-pool-hba"> is enabled.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-09-29 [9cfaeeeab]
+    -->
+    <para>
+     Clarify description about <literal>ParameterStatus</literal> in "Restriction" section. (Tatsuo Ishii)
+    </para>
+    <para>
+     Problem reported by Yugo Nagata.
+    </para>
+   </listitem>
+  </itemizedlist>
+ </sect2>
+
+ <sect2>
+  <title>Regression Tests</title>
+  <itemizedlist>
+   <listitem>
+    <!--
+    2026-11-17 [2bdea188b]
+    -->
+    <para>
+     Fix 085.describe_bugs. (Tatsuo Ishii)
+    </para>
+    <para>
+     The test compared a test result against the expected result as text. They
+     include source code lines which could differ. To fix this, remove source
+     code dependent strings.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-21 [05061448c]
+    -->
+    <para>
+     Stabilize 020.allow_clear_text_frontend_auth and 022.pool_passwd_alternative_auth. (Tatsuo Ishii)
+    </para>
+    <para>
+     These tests use asynchronous streaming replication, which sometimes allows
+     pgpool to read stale data from a standby and makes the tests fail because
+     the test user is not seen on the standby yet. To fix it,
+     set synchronous replication.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-18 [8e3b61462]
+    -->
+    <para>
+     Stabilize 021.pool_passwd_auth. (Tatsuo Ishii)
+    </para>
+    <para>
+     The test uses asynchronous streaming replication, which sometimes allows
+     pgpool to read stale data from a standby and makes the test fail because
+     the test user is not seen on the standby yet. To fix it,
+     set synchronous replication.
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-06 [fbd8951c9]
+    -->
+    <para>
+     Stabilize 006.memqcache regression test. (Tatsuo Ishii)
+    </para>
+    <para>
+     The test occasionally failed because <command>pgproto</command> was
+     terminated by the timeout command before processing an error response.
+     Increase the timeout from 1 to 5 seconds.
+    </para>
+   </listitem>
+  </itemizedlist>
+ </sect2>
+</sect1>
+
 <sect1 id="release-4-4-18">
  <title>Release 4.4.18</title>
  <note>
