@@ -1,6 +1,374 @@
 <!-- doc/src/sgml/release-4.4.sgml -->
 <!-- See header comment in release.sgml about typical markup -->
 
+<sect1 id="release-4-4-19">
+ <title>リリース 4.4.19</title>
+ <note>
+  <title>リリース日</title>
+  <simpara>2026-12-10</simpara>
+ </note>
+
+ <sect2>
+  <title>不具合修正</title>
+  <itemizedlist>
+   <listitem>
+    <!--
+    2026-12-05 [7d75ec9d5]
+    -->
+    <para>
+     <command>PGPOOL SET</command>で真偽値パラメータに不正な値を設定できてしまう不具合を修正しました。(Rojalin Swain)
+    </para>
+    <para>
+     不正な値を指定すると暗黙的に<literal>on</literal>に設定されていましたが、不正な値を拒否し、現在の設定を維持するようにしました。<filename>pgpool.conf</filename>にも同じ検査を適用し、不正な値を起動時には<literal>FATAL</literal>、リロード時には<literal>WARNING</literal>として報告するようにしました。
+    </para>
+    <para>
+     この問題はAjit Tripathiによって報告され、パッチはRojalin Swainによって提供されました。
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://github.com/pgpool/pgpool2/issues/189">PGPOOL SET accepts invalid values for boolean parameters and silently sets them to on #189</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-12-01 [2292f6b20]
+    -->
+    <para>
+     <function>reset_removed_parameters()</function>の重複した宣言を削除しました。(Taiki Koshino)
+    </para>
+    <para>
+     この関数は、<filename>pool_config_variables.c</filename>がインクルードする<filename>pool_config_variables.h</filename>で既に宣言されていました。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-12-01 [e57adb1c8]
+    -->
+    <para>
+     長すぎるUnixドメインソケットのパスをスキップした場合のヒープオーバーフローを修正しました。(Jakub Jirutka)
+    </para>
+    <para>
+     <xref linkend="guc-unix-socket-directories">と<xref linkend="guc-pcp-socket-dir">からソケットアドレスのリストを作成する際、長すぎるパスの後に有効なパスがあると、ヒープバッファオーバーフローや未初期化の要素が発生していました。最初の空き要素にアドレスを書き込むようにしました。
+    </para>
+    <para>
+     パッチはJakub Jirutkaによって提供されました。
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://www.postgresql.org/message-id/20261128.182312.305787946098028286.ishii%40postgresql.org">Heap overflow when a Unix-domain socket path is skipped as too long</ulink>
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://github.com/pgpool/pgpool2/pull/185">Fix heap overflow when a Unix-domain socket path is skipped as too long. #185</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-28 [5dd0590c8]
+    -->
+    <para>
+     <function>parse_before_bind()</function>でクラッシュする可能性がある不具合を修正しました。(Nathan J Mehl (n-oden))
+    </para>
+    <para>
+     <function>pool_query_context_shallow_copy()</function>は<varname>original_query</varname>と<varname>parse_tree</varname>のポインタのみをコピーしていたため、解放済みのメモリを参照してセグメンテーション違反が発生する可能性がありました。これらの内容もコピーするようにしました。
+    </para>
+    <para>
+     パッチはNathan J Mehl (n-oden)によって提供されました。
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://github.com/pgpool/pgpool2/issues/179">Use-after-free of the parse tree after parse_before_bind() (SIGSEGV in Bind/Execute) #179</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-25 [f53fc6ec4]
+    -->
+    <para>
+     <productname>PostgreSQL</productname> 19で<literal>pgpool_regclass</literal>のコンパイルが失敗する不具合を修正しました。(Bo Peng)
+    </para>
+    <para>
+     <productname>PostgreSQL</productname> 19では、<function>get_database_name()</function>の宣言が<filename>commands/dbcommands.h</filename>から<filename>utils/lsyscache.h</filename>に移動しました。
+    </para>
+    <para>
+     <filename>pgpool-regclass.c</filename>で<filename>utils/lsyscache.h</filename>をインクルードするようにしました。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-24 [8529680ff]
+    -->
+    <para>
+     <literal>Describe</literal>と<literal>Close</literal>のメッセージ本体の長さと名前のNUL終端を検査するようにしました。(Emond Papegaaij)
+    </para>
+    <para>
+     拡張問い合わせプロトコルの<literal>Describe</literal>(<literal>D</literal>)と<literal>Close</literal>(<literal>C</literal>)の処理では、最小の長さやNUL終端を確認せずにメッセージ本体を受け取っていたため、ヒープの範囲外を読み取る可能性がありました。
+    </para>
+    <para>
+     各処理の先頭で、最小の長さとNUL文字の有無を検査するようにしました。
+    </para>
+    <para>
+     パッチはEmond Papegaaijによって提供されました。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-24 [15785c0c4]
+    -->
+    <para>
+     <literal>Execute</literal>のメッセージ本体の長さとポータル名のNUL終端を検査するようにしました。(Emond Papegaaij)
+    </para>
+    <para>
+     <function>Execute()</function>は<function>ProcessFrontendResponse()</function>から受け取ったメッセージ本体を再検査していなかったため、短いメッセージによってヒープの範囲外を読み取る可能性がありました。
+    </para>
+    <para>
+     <function>Execute()</function>の先頭で、<varname>len</varname>が5未満の場合は拒否し、末尾の<literal>int32</literal>より前にポータル名を終端する<literal>NUL</literal>があることを確認するようにしました。
+    </para>
+    <para>
+     パッチはEmond Papegaaijによって提供されました。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-18 [1f41e77e8]
+    -->
+    <para>
+     <command>pgproto</command>のエラーメッセージの誤りを修正しました。(Tatsuo Ishii)
+    </para>
+    <para>
+     エラーメッセージのコピー&ペーストによる誤りを修正しました。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-14 [1a20cfe49]
+    -->
+    <para>
+     <function>terminate_all_childrens()</function>が<function>waitpid()</function>でブロックしないようにしました。(Tatsuo Ishii)
+    </para>
+    <para>
+     <function>terminate_all_childrens()</function>は<literal>WNOHANG</literal>を指定せずに<function>waitpid()</function>で子プロセスの終了を待っていたため、ハングする可能性がありました。<literal>WNOHANG</literal>を指定してこれを防ぐようにしました。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-14 [4e05d274b]
+    -->
+    <para>
+     存在しないプリペアド文に対する<literal>Describe</literal>で<literal>FATAL</literal>エラーが発生する不具合を修正しました。(Tatsuo Ishii)
+    </para>
+    <para>
+     以前は<function>Describe()</function>に存在しないプリペアド文を指定すると、<literal>FATAL</literal>エラーが発生して接続が切断されていました。<productname>PostgreSQL</productname>は<literal>ERROR</literal>を返してセッションを継続できるため、互換性がありませんでした。
+    </para>
+    <para>
+     ダミーのクエリコンテキストを作成し、<literal>Describe</literal>メッセージをプライマリノードに送信して、<productname>PostgreSQL</productname>からエラー応答を返すようにしました。
+    </para>
+    <para>
+     この問題はapkipaによって報告されました。
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://github.com/pgpool/pgpool2/issues/169">Pgpool closes a frontend connection after a Describe of a nonexistent named prepared statement #169</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-11-13 [4bb2e86b2]
+    -->
+    <para>
+     watchdogの同期によってプライマリが変更されると、稼働中の子プロセスでセグメンテーション違反が発生する不具合を修正しました。(Emond Papegaaij)
+    </para>
+    <para>
+     <function>sync_backend_from_watchdog()</function>はリーダーのwatchdogノードで行われたフェイルオーバを反映しますが、<function>failover()</function>と異なり<varname>Req_info->switching</varname>を設定していませんでした。このため、問い合わせを処理中の子プロセスが新しいプライマリを参照し、<literal>NULL</literal>の接続スロットを参照する可能性がありました。
+    </para>
+    <para>
+     同期中は<varname>Req_info->switching</varname>を設定し、子プロセスが同期の完了または終了指示を待つようにしました。また、同期終了時に未処理の要求がある場合はフェイルオーバの割り込みを発生させるようにしました。
+    </para>
+    <para>
+     パッチはEmond Papegaaijによって提供されました。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-21 [4608d80dd]
+    -->
+    <para>
+     拡張問い合わせプロトコルの<command>DISCARD ALL</command>と、<command>DISCARD PLANS</command>後のプリペアド文の再利用に関する不具合を修正しました。(Taiki Koshino)
+    </para>
+    <para>
+     <command>DISCARD ALL</command>の後始末を遅らせ、「no query context」エラーと接続の切断を防ぐようにしました。また、<command>DISCARD PLANS</command>後もプリペアド文の記録を保持し、後続の<literal>Bind</literal>メッセージで再利用できるようにしました。
+    </para>
+    <para>
+     この問題はapkipaによって報告されました。
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://github.com/pgpool/pgpool2/issues/175">Pgpool closes the frontend for extended-protocol DISCARD ALL #175</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-21 [ff50334b4]
+    -->
+    <para>
+     存在しないプリペアド文を参照する<literal>Bind</literal>の<literal>SQLSTATE</literal>を修正しました。(Taiki Koshino)
+    </para>
+    <para>
+     存在しないプリペアド文を<literal>Bind</literal>が参照した場合、<literal>XX000</literal>ではなく<literal>26000</literal>(<literal>invalid_sql_statement_name</literal>)を返し、<productname>PostgreSQL</productname>と一致させるようにしました。
+    </para>
+    <para>
+     ディスカッション: <ulink url="https://github.com/pgpool/pgpool2/issues/180">Bind returns XX000 instead of 26000 for a nonexistent prepared statement #180</ulink>
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-01 [a0a3f8ed7]
+    -->
+    <para>
+     lifecheckのバッファオーバーランを修正しました。(Tatsuo Ishii)
+    </para>
+    <para>
+     watchdogのlifecheckで状態名のバッファサイズを揃え、バッファオーバーランを防ぐようにしました。また、<function>strcpy()</function>を<function>strlcpy()</function>に置き換え、<varname>WDNodeInfo.nodeName</varname>のサイズを修正しました。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-09-29 [2a7eb6ed3]
+    -->
+    <para>
+     <function>pool_read2()</function>で負の読み取り長を拒否するようにしました。(Tatsuo Ishii)
+    </para>
+    <para>
+     不正なバックエンドメッセージによって読み取り長が負になると、同じ接続の以前の応答に含まれていたデータがフロントエンドに転送される可能性がありました。負の長さを拒否するようにし、長さが0の場合の動作は維持しました。
+    </para>
+    <para>
+     この問題はEmond Papegaaij and Claude codeによって報告されました。
+    </para>
+   </listitem>
+  </itemizedlist>
+ </sect2>
+
+ <sect2>
+  <title>ドキュメント修正</title>
+  <itemizedlist>
+   <listitem>
+    <!--
+    2026-11-24 [e86f8540e]
+    -->
+    <para>
+     <filename>pool_hba.conf</filename>の変更は設定のリロードで反映できることを明記しました。(Bo Peng)
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-22 [f47c29900]
+    -->
+    <para>
+     libpqの<varname>target_session_attrs</varname>に関する制限事項を追加しました。(Tatsuo Ishii)
+    </para>
+    <para>
+     <productname>Pgpool-II</productname>が<varname>target_session_attrs</varname>を適切に扱えない理由を明記しました。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-22 [d9e60a127]
+    -->
+    <para>
+     リリースノートの貢献者名の誤りを修正しました。(Taiki Koshino)
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-19 [ff427e164]
+    -->
+    <para>
+     <xref linkend="guc-allow-clear-text-frontend-auth">の注記を改善しました。(Tatsuo Ishii)
+    </para>
+    <para>
+     <xref linkend="guc-enable-pool-hba">が有効な場合の<xref linkend="guc-allow-clear-text-frontend-auth">の注記を明確にしました。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-09-29 [9cfaeeeab]
+    -->
+    <para>
+     「制限事項」の<literal>ParameterStatus</literal>に関する記述を明確にしました。(Tatsuo Ishii)
+    </para>
+    <para>
+     この問題はYugo Nagataによって報告されました。
+    </para>
+   </listitem>
+  </itemizedlist>
+ </sect2>
+
+ <sect2>
+  <title>回帰テスト修正</title>
+  <itemizedlist>
+   <listitem>
+    <!--
+    2026-11-17 [2bdea188b]
+    -->
+    <para>
+     085.describe_bugsを修正しました。(Tatsuo Ishii)
+    </para>
+    <para>
+     テスト結果と期待する結果をテキストで比較していましたが、ソースコードの行番号などが異なる場合がありました。ソースコードに依存する文字列を取り除くようにしました。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-21 [05061448c]
+    -->
+    <para>
+     020.allow_clear_text_frontend_authと022.pool_passwd_alternative_authを安定化しました。(Tatsuo Ishii)
+    </para>
+    <para>
+     非同期ストリーミングレプリケーションを使用していたため、スタンバイにテスト用ユーザがまだ反映されていない状態で<productname>Pgpool-II</productname>が古いデータを読み取り、テストが失敗する場合がありました。同期レプリケーションを使用するようにしました。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-18 [8e3b61462]
+    -->
+    <para>
+     021.pool_passwd_authを安定化しました。(Tatsuo Ishii)
+    </para>
+    <para>
+     非同期ストリーミングレプリケーションを使用していたため、スタンバイにテスト用ユーザがまだ反映されていない状態で<productname>Pgpool-II</productname>が古いデータを読み取り、テストが失敗する場合がありました。同期レプリケーションを使用するようにしました。
+    </para>
+   </listitem>
+
+   <listitem>
+    <!--
+    2026-10-06 [fbd8951c9]
+    -->
+    <para>
+     006.memqcache回帰テストを安定化しました。(Tatsuo Ishii)
+    </para>
+    <para>
+     <command>pgproto</command>がエラーを処理する前にタイムアウトで終了する場合があったため、タイムアウトを1秒から5秒に延ばしました。
+    </para>
+   </listitem>
+  </itemizedlist>
+ </sect2>
+</sect1>
+
 <sect1 id="release-4-4-18">
  <title>リリース 4.4.18</title>
  <note>
