@@ -1631,6 +1631,11 @@ send_md5auth_request(POOL_CONNECTION * frontend, int protoMajor, char *salt)
 
 /*
  * Read password packet from frontend
+ *
+ * The password string is stored into "password". The caller can assume that
+ * "password" is a NUL terminated string. It's callers responsibility to
+ * prepare MAX_PASSWORD_SIZE or larger buff for this. The actual password
+ * length (including NUL terminate) is returned to "pwdSize".
  */
 static int
 read_password_packet(POOL_CONNECTION * frontend, int protoMajor, char *password, int *pwdSize)
@@ -1656,7 +1661,7 @@ read_password_packet(POOL_CONNECTION * frontend, int protoMajor, char *password,
 	}
 
 	*pwdSize = ntohl(size) - 4;
-	if (*pwdSize > MAX_PASSWORD_SIZE)
+	if (*pwdSize >= MAX_PASSWORD_SIZE)
 	{
 		ereport(ERROR,
 				(errmsg("authentication failed"),
