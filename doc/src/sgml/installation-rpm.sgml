@@ -60,7 +60,7 @@
   <productname>Pgpool-II</productname> provides separate packages for each PostgreSQL version.
   "XX" in the above package is a two-digit number representing the version of PostgreSQL.
   Choose <productname>Pgpool-II</productname> RPM corresponding to your PostgreSQL version.
-  (For example, if you are using PostgreSQL 18, you need to install <filename>pgpool-II-pg18</filename>)
+  (For example, if you are using PostgreSQL 19, you need to install <filename>pgpool-II-pg19</filename>)
  </para>
 
  <sect2 id="before-installing">
@@ -86,6 +86,10 @@ vi /etc/yum.repos.d/pgdg-redhat-all.repo
 ...
 exclude=pgpool*
 
+[pgdg19]
+...
+exclude=pgpool*
+
 [pgdg18]
 ...
 exclude=pgpool*
@@ -105,10 +109,6 @@ exclude=pgpool*
 [pgdg14]
 ...
 exclude=pgpool*
-
-[pgdg13]
-...
-exclude=pgpool*
   </programlisting>
  </sect2>
 
@@ -120,7 +120,7 @@ exclude=pgpool*
   </para>
 
   <para>
-   The following commands assume that you are using Pgpool-II 4.7.x for PostgreSQL 18 on RHEL10.
+   The following commands assume that you are using Pgpool-II 4.8.x for PostgreSQL 19 on RHEL10.
    If you are using other versions, replace "pgXX" with your PostgreSQL version.
   </para>
   <para>
@@ -129,7 +129,7 @@ exclude=pgpool*
    For REHL9/8, see <ulink url="https://www.pgpool.net/download/yum/">here</ulink>.
   </para>
   <programlisting>
-dnf install https://www.pgpool.net/yum/rpms/4.7/redhat/rhel-10-x86_64/pgpool-II-release-4.7-1.noarch.rpm
+dnf install https://www.pgpool.net/yum/rpms/4.8/redhat/rhel-10-x86_64/pgpool-II-release-4.8-1.noarch.rpm
   </programlisting>
   <para>
    To install <productname>Pgpool-II</productname> on Rocky Linux 10, you need to enable the EPEL repository and install libmemcached-awesome-devel to satisfy dependencies.
@@ -143,10 +143,10 @@ dnf install libmemcached-awesome-devel
    Then, install <productname>Pgpool-II</productname>.
   </para>
   <programlisting>
-dnf install pgpool-II-pg18
+dnf install pgpool-II-pg19
   </programlisting>
   <para>
-   To use online recovery feature, install <filename>pgpool-II-pg18-extensions</filename>
+   To use online recovery feature, install <filename>pgpool-II-pg19-extensions</filename>
    on <emphasis>all PostgreSQL servers</emphasis>.
    Because <filename>pgpool-II-pgXX-extensions</filename> depends on
    <filename>pgpool-II-pgXX</filename> package,
@@ -164,14 +164,14 @@ dnf install pgpool-II-pg18
    </para>
   </note>
   <programlisting>
-dnf install pgpool-II-pg18-extensions pgpool-II-pg18
+dnf install pgpool-II-pg19-extensions pgpool-II-pg19
   </programlisting>
 
   <para>
    Optionally you can install debuginfo and devel packages for developers if necessary.
   </para>
   <programlisting>
-dnf install pgpool-II-pg18-debuginfo pgpool-II-pg18-devel
+dnf install pgpool-II-pg19-debuginfo pgpool-II-pg19-devel
   </programlisting>
  </sect2>
 

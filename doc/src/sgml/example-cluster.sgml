@@ -7,7 +7,7 @@
   servers to create a robust cluster system and avoid the single point of failure or split brain.
  </para>
  <para>
-  <emphasis><productname>PostgreSQL</productname> 18</emphasis> is used in this configuration example.
+  <emphasis><productname>PostgreSQL</productname> 19</emphasis> is used in this configuration example.
  </para>
  <sect2 id="example-cluster-requirement">
   <title>Requirements</title>
@@ -81,7 +81,7 @@
     <tbody>
      <row>
       <entry>PostgreSQL Version</entry>
-      <entry>18.0</entry>
+      <entry>19.0</entry>
       <entry>-</entry>
      </row>
      <row>
@@ -91,7 +91,7 @@
      </row>
      <row>
       <entry>$PGDATA</entry>
-      <entry>/var/lib/pgsql/18/data</entry>
+      <entry>/var/lib/pgsql/19/data</entry>
       <entry>-</entry>
      </row>
      <row>
@@ -132,7 +132,7 @@
     <tbody>
      <row>
       <entry>Pgpool-II Version</entry>
-      <entry>4.7.0</entry>
+      <entry>4.8.0</entry>
       <entry>-</entry>
      </row>
      <row>
@@ -189,25 +189,25 @@
     <tbody>
      <row>
       <entry morerows='1'>Failover</entry>
-      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/master/src/sample/scripts/failover.sh.sample">/etc/pgpool-II/sample_scripts/failover.sh.sample</ulink></entry>
+      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/V4_8_STABLE/src/sample/scripts/failover.sh.sample">/etc/pgpool-II/sample_scripts/failover.sh.sample</ulink></entry>
       <entry>Run by <xref linkend="GUC-FAILOVER-COMMAND"> to perform failover</entry>
      </row>
      <row>
-      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/master/src/sample/scripts/follow_primary.sh.sample">/etc/pgpool-II/sample_scripts/follow_primary.sh.sample</ulink></entry>
+      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/V4_8_STABLE/src/sample/scripts/follow_primary.sh.sample">/etc/pgpool-II/sample_scripts/follow_primary.sh.sample</ulink></entry>
       <entry>Run by <xref linkend="GUC-FOLLOW-PRIMARY-COMMAND"> to synchronize the Standby with the new Primary after failover.</entry>
      </row>
      <row>
       <entry morerows='1'>Online recovery</entry>
-      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/master/src/sample/scripts/recovery_1st_stage.sample">/etc/pgpool-II/sample_scripts/recovery_1st_stage.sample</ulink></entry>
+      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/V4_8_STABLE/src/sample/scripts/recovery_1st_stage.sample">/etc/pgpool-II/sample_scripts/recovery_1st_stage.sample</ulink></entry>
       <entry>Run by <xref linkend="GUC-RECOVERY-1ST-STAGE-COMMAND"> to recovery a Standby node</entry>
      </row>
      <row>
-      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/master/src/sample/scripts/pgpool_remote_start.sample">/etc/pgpool-II/sample_scripts/pgpool_remote_start.sample</ulink></entry>
+      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/V4_8_STABLE/src/sample/scripts/pgpool_remote_start.sample">/etc/pgpool-II/sample_scripts/pgpool_remote_start.sample</ulink></entry>
       <entry>Run after <xref linkend="GUC-RECOVERY-1ST-STAGE-COMMAND"> to start the Standby node</entry>
      </row>
      <row>
       <entry morerows='1'>Watchdog</entry>
-      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/master/src/sample/scripts/escalation.sh.sample">/etc/pgpool-II/sample_scripts/escalation.sh.sample</ulink></entry>
+      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/V4_8_STABLE/src/sample/scripts/escalation.sh.sample">/etc/pgpool-II/sample_scripts/escalation.sh.sample</ulink></entry>
       <entry>Optional Configuration. Run by <xref linkend="guc-wd-escalation-command"> to switch the Leader/Standby Pgpool-II safely</entry>
      </row>
     </tbody>
@@ -229,8 +229,7 @@
   </para>
   <programlisting>
 [all servers]# dnf install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-10-x86_64/pgdg-redhat-repo-latest.noarch.rpm
-[all servers]# dnf -qy module disable postgresql
-[all servers]# dnf install -y postgresql18-server
+[all servers]# dnf install -y postgresql19-server
   </programlisting>
   <para>
    Since <productname>Pgpool-II</productname> related packages are also included in <productname>PostgreSQL</productname> YUM repository,
@@ -245,6 +244,10 @@
   </para>
   <programlisting>
 [pgdg-common]
+...
+exclude=pgpool*
+
+[pgdg19]
 ...
 exclude=pgpool*
 
@@ -267,10 +270,6 @@ exclude=pgpool*
 [pgdg14]
 ...
 exclude=pgpool*
-
-[pgdg13]
-...
-exclude=pgpool*
   </programlisting>
 
   <para>
@@ -280,10 +279,10 @@ exclude=pgpool*
    you need to enable <literal>epel</literal> repository and install libmemcached-awesome-devel to satisfy dependencies.
   </para>
   <programlisting>
-[all servers]# dnf install -y https://www.pgpool.net/yum/rpms/4.7/redhat/rhel-10-x86_64/pgpool-II-release-4.7-1.noarch.rpm
+[all servers]# dnf install -y https://www.pgpool.net/yum/rpms/4.8/redhat/rhel-10-x86_64/pgpool-II-release-4.8-1.noarch.rpm
 [all servers]# dnf install -y epel-release
 [all servers]# dnf install -y libmemcached-awesome-devel
-[all servers]# dnf install -y pgpool-II-pg18-*
+[all servers]# dnf install -y pgpool-II-pg19-*
   </programlisting>
   <para>
    If you're using <literal>Rocky Linux 9</literal>,
@@ -292,7 +291,7 @@ exclude=pgpool*
    use <literal>powertools</literal> repository instead.
   </para>
   <programlisting>
-[all servers]# dnf install -y --enablerepo=crb pgpool-II-pg18-*
+[all servers]# dnf install -y --enablerepo=crb pgpool-II-pg19-*
   </programlisting>
  </sect2>
 
@@ -382,21 +381,31 @@ PubkeyAuthentication yes
 
    <para>
     First, initialize the database cluster. 
-    In <productname>PostgreSQL</productname> 18, the default directory
-    for creating the database cluster is <filename>/var/lib/pgsql/18/data</filename>,
-    and this is specified in the environment variable <varname>PGDATA</varname>
-    in the <filename>~/.bash_profile</filename> of the <literal>postgres</literal>
-    user. Modify it if you want to change the default path.
+    Set the environment variable <varname>PGDATA</varname> in
+    <filename>~/.bash_profile</filename> of the <literal>postgres</literal>
+    user as shown below. Change the location of the database cluster as needed.
    </para>
+   <programlisting>
+[root@server1 ~]# su - postgres
+[postgres@server1 ~]$ vi ~/.bash_profile
+(Add the following lines)
+PGDATA=/var/lib/pgsql/19/data
+export PGDATA
+   </programlisting>
+   <para>
+    Run the following command to apply the settings.
+   </para>
+   <programlisting>
+[postgres@server1 ~]$ source ~/.bash_profile
+   </programlisting>
    <para>
     Run <command>initdb</command> to initialize the database cluster.
-    Specify <ulink url="https://www.postgresql.org/docs/18/app-initdb.html">options</ulink>
+    Specify <ulink url="https://www.postgresql.org/docs/19/app-initdb.html">options</ulink>
     such as <literal>--encoding</literal> and <literal>--locale</literal>
     if you need to configure the database encoding and locale settings.
    </para>
    <programlisting>
-[root@server1 ~]# su - postgres
-[postgres@server1 ~]$ /usr/pgsql-18/bin/initdb
+[postgres@server1 ~]$ /usr/pgsql-19/bin/initdb
     </programlisting>
 
     <para>
@@ -413,7 +422,7 @@ wal_log_hints = on
      Start <productname>PostgreSQL</productname> on <literal>server1</literal>.
     </para>
    <programlisting>
-[postgres@server1 ~]$ /usr/pgsql-18/bin/pg_ctl start
+[postgres@server1 ~]$ /usr/pgsql-19/bin/pg_ctl start
     </programlisting>
   </sect3>
 
@@ -783,19 +792,19 @@ health_check_max_retries = 3
 backend_hostname0 = 'server1'
 backend_port0 = 5432
 backend_weight0 = 1
-backend_data_directory0 = '/var/lib/pgsql/18/data'
+backend_data_directory0 = '/var/lib/pgsql/19/data'
 backend_flag0 = 'ALLOW_TO_FAILOVER'
 
 backend_hostname1 = 'server2'
 backend_port1 = 5432
 backend_weight1 = 1
-backend_data_directory1 = '/var/lib/pgsql/18/data'
+backend_data_directory1 = '/var/lib/pgsql/19/data'
 backend_flag1 = 'ALLOW_TO_FAILOVER'
 
 backend_hostname2 = 'server3'
 backend_port2 = 5432
 backend_weight2 = 1
-backend_data_directory2 = '/var/lib/pgsql/18/data'
+backend_data_directory2 = '/var/lib/pgsql/19/data'
 backend_flag2 = 'ALLOW_TO_FAILOVER'
    </programlisting>
    <para>
@@ -867,12 +876,12 @@ follow_primary_command = '/etc/pgpool-II/follow_primary.sh %d %h %p %D %m %H %M 
    <programlisting>
 [root@server1 ~]# vi /etc/pgpool-II/failover.sh
 ...
-PGHOME=/usr/pgsql-18
+PGHOME=/usr/pgsql-19
 ...
 
 [root@server1 ~]# vi /etc/pgpool-II/follow_primary.sh
 ...
-PGHOME=/usr/pgsql-18
+PGHOME=/usr/pgsql-19
 ...
    </programlisting>
 
@@ -930,14 +939,14 @@ recovery_1st_stage_command = 'recovery_1st_stage'
     Basically, it should work if you change <emphasis>PGHOME</emphasis> according to PostgreSQL installation directory.
    </para>
    <programlisting>
-[root@server1 ~]# vi /var/lib/pgsql/18/data/recovery_1st_stage
+[root@server1 ~]# vi /var/lib/pgsql/19/data/recovery_1st_stage
 ...
-PGHOME=/usr/pgsql-18
+PGHOME=/usr/pgsql-19
 ...
 
-[root@server1 ~]# vi /var/lib/pgsql/18/data/pgpool_remote_start
+[root@server1 ~]# vi /var/lib/pgsql/19/data/pgpool_remote_start
 ...
-PGHOME=/usr/pgsql-18
+PGHOME=/usr/pgsql-19
 ...
    </programlisting>
 
@@ -1252,7 +1261,7 @@ log_rotation_age = 1d
       using the following command.
      </para>
      <programlisting>
-[root@server1 ~]# su - postgres -c "/usr/pgsql-18/bin/pg_ctl start"
+[root@server1 ~]# su - postgres -c "/usr/pgsql-19/bin/pg_ctl start"
      </programlisting>
      <para>
       Start <productname>Pgpool-II</productname> on <literal>server1</literal>,
@@ -1342,9 +1351,9 @@ Password for user pgpool
 Password:
 3 3 YES server1:9999 Linux server1 server1
 
-server1:9999 Linux server1 server1 9999 9000 4 LEADER 0 MEMBER  # The Pgpool-II server started first becomes "LEADER".
-server2:9999 Linux server2 server2 9999 9000 7 STANDBY 0 MEMBER # running as STANDBY
-server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER # running as STANDBY
+server1:9999 Linux server1 server1 9999 9000 4 LEADER 0 MEMBER YES  # The Pgpool-II server started first becomes "LEADER".
+server2:9999 Linux server2 server2 9999 9000 7 STANDBY 0 MEMBER YES # running as STANDBY
+server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER YES # running as STANDBY
    </programlisting>
    <para>
     If the <literal>LEADER</literal> <productname>Pgpool-II</productname>
@@ -1364,9 +1373,9 @@ server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER # running as STA
 Password:
 3 3 YES server2:9999 Linux server2 server2
 
-server2:9999 Linux server2 server2 9999 9000 4 LEADER 0 MEMBER    # server2 becomes LEADER
-server1:9999 Linux server1 server1 9999 9000 10 SHUTDOWN 0 MEMBER # server1 is stopped
-server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER   # server3 is running as a STANDBY
+server2:9999 Linux server2 server2 9999 9000 4 LEADER 0 MEMBER YES    # server2 becomes LEADER
+server1:9999 Linux server1 server1 9999 9000 10 SHUTDOWN 0 MEMBER YES # server1 is stopped
+server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER YES   # server3 is running as a STANDBY
    </programlisting>
    <para>
     Restart the stopped <productname>Pgpool-II</productname>
@@ -1380,9 +1389,9 @@ server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER   # server3 is r
 Password: 
 3 3 YES server2:9999 Linux server2 server2
 
-server2:9999 Linux server2 server2 9999 9000 4 LEADER 0 MEMBER
-server1:9999 Linux server1 server1 9999 9000 7 STANDBY 0 MEMBER
-server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER
+server2:9999 Linux server2 server2 9999 9000 4 LEADER 0 MEMBER YES
+server1:9999 Linux server1 server1 9999 9000 7 STANDBY 0 MEMBER YES
+server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER YES
    </programlisting>
   </sect3>
 
@@ -1409,7 +1418,7 @@ Password for user pgpool:
     automatically.
    </para>
    <programlisting>
-[root@server1 ~]# su - postgres -c "/usr/pgsql-18/bin/pg_ctl -m immediate stop"
+[root@server1 ~]# su - postgres -c "/usr/pgsql-19/bin/pg_ctl -m immediate stop"
    </programlisting>
    <para>
     After stopping <productname>PostgreSQL</productname> on
@@ -1424,7 +1433,7 @@ Password for user pgpool:
 Password for user pgpool:
  node_id | hostname | port | status | pg_status | lb_weight |  role   | pg_role | select_cnt | load_balance_node | replication_delay | replication_state | replication_sync_state | last_status_change
 ---------+----------+------+--------+-----------+-----------+---------+---------+------------+-------------------+-------------------+-------------------+------------------------+---------------------
- 0       | server1  | 5432 | down   | down      | 0.333333  | standby | unknown | 0          | false             | 0                 |                   |                        | 2023-11-10 17:05:40
+ 0       | server1  | 5432 | down   | down      | 0.333333  | standby | unknown | 0          | false             | -1                 |                   |                        | 2023-11-10 17:05:40
  1       | server2  | 5432 | up     | up        | 0.333333  | primary | primary | 0          | false             | 0                 |                   |                        | 2023-11-10 17:05:40
  2       | server3  | 5432 | up     | up        | 0.333333  | standby | standby | 0          | true              | 0                 | streaming         | async                  | 2023-11-10 17:05:51
 (3 rows)
