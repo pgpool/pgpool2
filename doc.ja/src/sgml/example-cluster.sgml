@@ -7,7 +7,7 @@
   この設定例では、3台の<productname>Pgpool-II</productname>を使って<productname>PostgreSQL</productname>（プライマリ1台、スタンバイ2台）を管理し、単一障害点やスプリットブレインの起きない堅牢なクラスタを運用することが可能です。
  </para>
  <para>
-  この設定例では<emphasis><productname>PostgreSQL</productname> 18</emphasis>を使っています。
+  この設定例では<emphasis><productname>PostgreSQL</productname> 19</emphasis>を使っています。
  </para>
  <sect2 id="example-cluster-requirement">
   <title>前提条件</title>
@@ -82,7 +82,7 @@
     <tbody>
      <row>
       <entry>PostgreSQLバージョン</entry>
-      <entry>18.0</entry>
+      <entry>19.0</entry>
       <entry>-</entry>
      </row>
      <row>
@@ -92,7 +92,7 @@
      </row>
      <row>
       <entry>$PGDATA</entry>
-      <entry>/var/lib/pgsql/18/data</entry>
+      <entry>/var/lib/pgsql/19/data</entry>
       <entry>-</entry>
      </row>
      <row>
@@ -130,7 +130,7 @@
     <tbody>
      <row>
       <entry>Pgpool-IIバージョン</entry>
-      <entry>4.7.0</entry>
+      <entry>4.8.0</entry>
       <entry>-</entry>
      </row>
      <row>
@@ -187,25 +187,25 @@
     <tbody>
      <row>
       <entry morerows='1'>自動フェイルオーバ</entry>
-      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/master/src/sample/scripts/failover.sh.sample">/etc/pgpool-II/sample_scripts/failover.sh.sample</ulink></entry>
+      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/V4_8_STABLE/src/sample/scripts/failover.sh.sample">/etc/pgpool-II/sample_scripts/failover.sh.sample</ulink></entry>
       <entry>フェイルオーバを実行するスクリプト。<xref linkend="GUC-FAILOVER-COMMAND">で使用します。</entry>
      </row>
      <row>
-      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/master/src/sample/scripts/follow_primary.sh.sample">/etc/pgpool-II/sample_scripts/follow_primary.sh.sample</ulink></entry>
+      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/V4_8_STABLE/src/sample/scripts/follow_primary.sh.sample">/etc/pgpool-II/sample_scripts/follow_primary.sh.sample</ulink></entry>
       <entry>上記フェイルオーバスクリプトが実行された後に、新しいプライマリサーバとスタンバイサーバを同期させるスクリプト。<xref linkend="GUC-FOLLOW-PRIMARY-COMMAND">で使用します。 PostgreSQLサーバが2台の場合はこのスクリプトの設定は不要です。</entry>
      </row>
      <row>
       <entry morerows='1'>オンラインリカバリ</entry>
-      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/master/src/sample/scripts/recovery_1st_stage.sample">/etc/pgpool-II/sample_scripts/recovery_1st_stage.sample</ulink></entry>
+      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/V4_8_STABLE/src/sample/scripts/recovery_1st_stage.sample">/etc/pgpool-II/sample_scripts/recovery_1st_stage.sample</ulink></entry>
       <entry>スタンバイサーバをリカバリするスクリプト。<xref linkend="GUC-RECOVERY-1ST-STAGE-COMMAND">で使用します。</entry>
      </row>
      <row>
-      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/master/src/sample/scripts/pgpool_remote_start.sample">/etc/pgpool-II/sample_scripts/pgpool_remote_start.sample</ulink></entry>
+      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/V4_8_STABLE/src/sample/scripts/pgpool_remote_start.sample">/etc/pgpool-II/sample_scripts/pgpool_remote_start.sample</ulink></entry>
       <entry>上記<xref linkend="GUC-RECOVERY-1ST-STAGE-COMMAND">が実行された後に、スタンバイノードを起動させるスクリプト。</entry>
      </row>
      <row>
       <entry morerows='1'>Watchdog</entry>
-      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/master/src/sample/scripts/escalation.sh.sample">/etc/pgpool-II/sample_scripts/escalation.sh.sample</ulink></entry>
+      <entry><ulink url="https://raw.githubusercontent.com/pgpool/pgpool2/refs/heads/V4_8_STABLE/src/sample/scripts/escalation.sh.sample">/etc/pgpool-II/sample_scripts/escalation.sh.sample</ulink></entry>
       <entry>
        任意の設定。Pgpool-IIのリーダー/スタンバイ切り替え時に、旧Watchdogリーダープロセスの異常終了によって旧Watchdogリーダーで仮想IPが起動したまま、新しいリーダーノードで仮想IPが起動されることを防ぐために、新しいリーダー以外で起動している仮想IPを停止するスクリプト。<xref linkend="guc-wd-escalation-command">で使用します。
       </entry>
@@ -228,8 +228,7 @@
   </para>
   <programlisting>
 [全サーバ]# dnf install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-10-x86_64/pgdg-redhat-repo-latest.noarch.rpm
-[全サーバ]# dnf -qy module disable postgresql
-[全サーバ]# dnf install -y postgresql18-server
+[全サーバ]# dnf install -y postgresql19-server
   </programlisting>
 
   <para>
@@ -251,6 +250,10 @@
 exclude=pgpool*
 
 
+[pgdg19]
+...
+exclude=pgpool*
+
 [pgdg18]
 ...
 exclude=pgpool*
@@ -270,10 +273,6 @@ exclude=pgpool*
 [pgdg14]
 ...
 exclude=pgpool*
-
-[pgdg13]
-...
-exclude=pgpool*
   </programlisting>
 
   <para>
@@ -281,17 +280,17 @@ exclude=pgpool*
    Rocky Linux 10で<productname>PgPool-II</productname>をインストールするには、依存関係を満たすためにEPELリポジトリの有効化とlibmemcached-awesome-develが必要です。
   </para>
   <programlisting>
-[全サーバ]# dnf install -y https://www.pgpool.net/yum/rpms/4.7/redhat/rhel-10-x86_64/pgpool-II-release-4.7-1.noarch.rpm
+[全サーバ]# dnf install -y https://www.pgpool.net/yum/rpms/4.8/redhat/rhel-10-x86_64/pgpool-II-release-4.8-1.noarch.rpm
 [全サーバ]# dnf install -y epel-release
 [全サーバ]# dnf install -y libmemcached-awesome-devel
-[全サーバ]# dnf install -y pgpool-II-pg18-*
+[全サーバ]# dnf install -y pgpool-II-pg19-*
   </programlisting>
   <para>
    <literal>Rocky Linux 9</literal>を使用する場合、<literal>epel</literal>リポジトリではなく、<literal>crb</literal>リポジトリを、
    <literal>Rocky Linux 8</literal>を使用する場合は<literal>powertools</literal>リポジトリを有効化してください。
   </para>
   <programlisting>
-[全サーバ]# dnf install -y --enablerepo=crb pgpool-II-pg18-*
+[全サーバ]# dnf install -y --enablerepo=crb pgpool-II-pg19-*
   </programlisting>
  </sect2>
 
@@ -372,16 +371,28 @@ PubkeyAuthentication yes
     </para>
     <para>
      まず、データベースクラスタの初期化を行います。
-     <productname>PostgreSQL</productname> 18ではデータベースクラスタのデフォルトの作成先は<filename>/var/lib/pgsql/18/data</filename>で、<literal>postgres</literal>ユーザの設定ファイル<filename>~/.bash_profile</filename>で環境変数<varname>PGDATA</varname>に指定されています。
-     必要に応じて変更してください。
-    </para>
-    <para>
-     <command>initdb</command>コマンドを実行して、データベースクラスタの初期化を行います。
-     必要に応じて、<literal>--encoding</literal>や<literal>--locale</literal><ulink url="https://www.postgresql.org/docs/18/app-initdb.html">オプション</ulink>を指定して、データベースのエンコーディングやロケールを設定してください。
+     <literal>postgres</literal>ユーザの<filename>~/.bash_profile</filename>に以下のように環境変数<varname>PGDATA</varname>を設定してください。
+     データベースクラスタの作成先は必要に応じて変更してください。
     </para>
     <programlisting>
 [root@server1 ~]# su - postgres
-[postgres@server1 ~]$ /usr/pgsql-18/bin/initdb
+[postgres@server1 ~]$ vi ~/.bash_profile
+(以下を追加)
+PGDATA=/var/lib/pgsql/19/data
+export PGDATA
+    </programlisting>
+    <para>
+    次に、以下のコマンドを実行して設定を反映します。
+    </para>
+    <programlisting>
+[postgres@server1 ~]$ source ~/.bash_profile
+    </programlisting>
+    <para>
+     <command>initdb</command>コマンドを実行して、データベースクラスタの初期化を行います。
+     必要に応じて、<literal>--encoding</literal>や<literal>--locale</literal><ulink url="https://www.postgresql.org/docs/19/app-initdb.html">オプション</ulink>を指定して、データベースのエンコーディングやロケールを設定してください。
+    </para>
+    <programlisting>
+[postgres@server1 ~]$ /usr/pgsql-19/bin/initdb
     </programlisting>
 
     <para>
@@ -397,7 +408,7 @@ wal_log_hints = on
      最後に、<literal>server1</literal>で<productname>PostgreSQL</productname>を起動します。
     </para>
    <programlisting>
-[postgres@server1 ~]$ /usr/pgsql-18/bin/pg_ctl start
+[postgres@server1 ~]$ /usr/pgsql-19/bin/pg_ctl start
     </programlisting>
   </sect3>
 
@@ -731,19 +742,19 @@ health_check_max_retries = 3
 backend_hostname0 = 'server1'
 backend_port0 = 5432
 backend_weight0 = 1
-backend_data_directory0 = '/var/lib/pgsql/18/data'
+backend_data_directory0 = '/var/lib/pgsql/19/data'
 backend_flag0 = 'ALLOW_TO_FAILOVER'
 
 backend_hostname1 = 'server2'
 backend_port1 = 5432
 backend_weight1 = 1
-backend_data_directory1 = '/var/lib/pgsql/18/data'
+backend_data_directory1 = '/var/lib/pgsql/19/data'
 backend_flag1 = 'ALLOW_TO_FAILOVER'
 
 backend_hostname2 = 'server3'
 backend_port2 = 5432
 backend_weight2 = 1
-backend_data_directory2 = '/var/lib/pgsql/18/data'
+backend_data_directory2 = '/var/lib/pgsql/19/data'
 backend_flag2 = 'ALLOW_TO_FAILOVER'
    </programlisting>
 
@@ -812,12 +823,12 @@ follow_primary_command = '/etc/pgpool-II/follow_primary.sh %d %h %p %D %m %H %M 
    <programlisting>
 [root@server1 ~]# vi /etc/pgpool-II/failover.sh
 ...
-PGHOME=/usr/pgsql-18
+PGHOME=/usr/pgsql-19
 ...
 
 [root@server1 ~]# vi /etc/pgpool-II/follow_primary.sh
 ...
-PGHOME=/usr/pgsql-18
+PGHOME=/usr/pgsql-19
 ...
    </programlisting>
    <para>
@@ -868,14 +879,14 @@ recovery_1st_stage_command = 'recovery_1st_stage'
     基本的には<emphasis>PGHOME</emphasis>を環境に合わせて変更すれば、動作します。
    </para>
    <programlisting>
-[root@server1 ~]# vi /var/lib/pgsql/18/data/recovery_1st_stage
+[root@server1 ~]# vi /var/lib/pgsql/19/data/recovery_1st_stage
 ...
-PGHOME=/usr/pgsql-18
+PGHOME=/usr/pgsql-19
 ...
 
-[root@server1 ~]# vi /var/lib/pgsql/18/data/pgpool_remote_start
+[root@server1 ~]# vi /var/lib/pgsql/19/data/pgpool_remote_start
 ...
-PGHOME=/usr/pgsql-18
+PGHOME=/usr/pgsql-19
 ...
    </programlisting>
 
@@ -1169,7 +1180,7 @@ log_rotation_age = 1d
       <productname>PostgreSQL</productname>プライマリサーバがまだ起動していない場合は、まず次のコマンドを実行して<productname>PostgreSQL</productname>起動します。
      </para>
      <programlisting>
-[root@server1 ~]# su - postgres -c "/usr/pgsql-18/bin/pg_ctl start"
+[root@server1 ~]# su - postgres -c "/usr/pgsql-19/bin/pg_ctl start"
      </programlisting>
      <para>
       <literal>server1</literal>、<literal>server2</literal>および<literal>server3</literal>で以下のコマンドを実行し、<productname>Pgpool-II</productname>を起動します。
@@ -1255,9 +1266,9 @@ Password for user pgpool:
 Password:
 3 3 YES server1:9999 Linux server1 server1
 
-server1:9999 Linux server1 server1 9999 9000 4 LEADER 0 MEMBER  # 最初に起動したPgpool-IIがリーダーになる
-server2:9999 Linux server2 server2 9999 9000 7 STANDBY 0 MEMBER # スタンバイとして稼働している
-server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER # スタンバイとして稼働している
+server1:9999 Linux server1 server1 9999 9000 4 LEADER 0 MEMBER YES  # 最初に起動したPgpool-IIがリーダーになる
+server2:9999 Linux server2 server2 9999 9000 7 STANDBY 0 MEMBER YES # スタンバイとして稼働している
+server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER Yes # スタンバイとして稼働している
    </programlisting>
    <para>
     リーダーである<literal>server1</literal>の<productname>Pgpool-II</productname>を停止し、<literal>server2</literal>または<literal>server3</literal>のどちらかがリーダーになることを確認します。
@@ -1270,9 +1281,9 @@ server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER # スタンバ�
 Password:
 3 3 YES server2:9999 Linux server2 server2
 
-server2:9999 Linux server2 server2 9999 9000 4 LEADER 0 MEMBER    # server2がリーダーに昇格
-server1:9999 Linux server1 server1 9999 9000 10 SHUTDOWN 0 MEMBER # server1が停止している
-server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER   # server3がタンバイとして稼働している
+server2:9999 Linux server2 server2 9999 9000 4 LEADER 0 MEMBER YES    # server2がリーダーに昇格
+server1:9999 Linux server1 server1 9999 9000 10 SHUTDOWN 0 MEMBER YES # server1が停止している
+server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER YES   # server3がタンバイとして稼働している
    </programlisting>
    <para>
     先ほど停止した<productname>Pgpool-II</productname>を再起動し、スタンバイとして起動していることを確認します。
@@ -1284,9 +1295,9 @@ server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER   # server3が�
 Password: 
 3 3 YES server2:9999 Linux server2 server2
 
-server2:9999 Linux server2 server2 9999 9000 4 LEADER 0 MEMBER
-server1:9999 Linux server1 server1 9999 9000 7 STANDBY 0 MEMBER
-server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER
+server2:9999 Linux server2 server2 9999 9000 4 LEADER 0 MEMBER YES
+server1:9999 Linux server1 server1 9999 9000 7 STANDBY 0 MEMBER YES
+server3:9999 Linux server3 server3 9999 9000 7 STANDBY 0 MEMBER YES
    </programlisting>
   </sect3>
 
@@ -1310,7 +1321,7 @@ Password for user pgpool:
     フェイルオーバするかどうか確認してみます。
    </para>
    <programlisting>
-[root@server1 ~]# su - postgres -c "/usr/pgsql-18/bin/pg_ctl -m immediate stop"
+[root@server1 ~]# su - postgres -c "/usr/pgsql-19/bin/pg_ctl -m immediate stop"
    </programlisting>
    <para>
     <literal>ノード1</literal>を停止した後に、フェイルオーバが発生し、<literal>server2</literal>が
@@ -1321,7 +1332,7 @@ Password for user pgpool:
 Password for user pgpool:
  node_id | hostname | port | status | pg_status | lb_weight |  role   | pg_role | select_cnt | load_balance_node | replication_delay | replication_state | replication_sync_state | last_status_change
 ---------+----------+------+--------+-----------+-----------+---------+---------+------------+-------------------+-------------------+-------------------+------------------------+---------------------
- 0       | server1  | 5432 | down   | down      | 0.333333  | standby | unknown | 0          | false             | 0                 |                   |                        | 2023-11-10 17:05:40
+ 0       | server1  | 5432 | down   | down      | 0.333333  | standby | unknown | 0          | false             | -1                 |                   |                        | 2023-11-10 17:05:40
  1       | server2  | 5432 | up     | up        | 0.333333  | primary | primary | 0          | false             | 0                 |                   |                        | 2023-11-10 17:05:40
  2       | server3  | 5432 | up     | up        | 0.333333  | standby | standby | 0          | true              | 0                 | streaming         | async                  | 2023-11-10 17:05:51
 (3 rows)
@@ -1383,7 +1394,7 @@ pcp_recovery_node -- Command Successful
     <literal>server1</literal>がスタンバイとして起動していることを確認します。
    </para>
    <programlisting>
-[any server]# psql -h 192.168.100.50 -p 9999 -U pgpool postgres -c "show pool_nodes"
+[いずれかのサーバ]# psql -h 192.168.100.50 -p 9999 -U pgpool postgres -c "show pool_nodes"
 Password for user pgpool:
  node_id | hostname | port | status | pg_status | lb_weight |  role   | pg_role | select_cnt | load_balance_node | replication_delay | replication_state | replication_sync_state | last_status_change
 ---------+----------+------+--------+-----------+-----------+---------+---------+------------+-------------------+-------------------+-------------------+------------------------+---------------------
