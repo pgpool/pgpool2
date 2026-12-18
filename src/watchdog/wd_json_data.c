@@ -622,8 +622,13 @@ get_watchdog_node_from_json(char *json_data, int data_len, char **authkey)
 		goto ERROR_EXIT;
 	if (json_get_int_value_for_key(root, "PgpoolNodeId", &wdNode->pgpool_node_id))
 		goto ERROR_EXIT;
-	if (json_get_bool_value_for_key(root, "LifecheckStarted", &wdNode->lifecheck_started))
-		goto ERROR_EXIT;
+	/* LifecheckStarted may only be used in version 1.3 or later */
+	if (wdNode->wd_data_major_version >= 2 ||
+		(wdNode->wd_data_major_version >= 1 && wdNode->wd_data_minor_version >= 3))
+	{
+		if (json_get_bool_value_for_key(root, "LifecheckStarted", &wdNode->lifecheck_started))
+			goto ERROR_EXIT;
+	}
 
 	ptr = json_get_string_value_for_key(root, "NodeName");
 	if (ptr == NULL)
