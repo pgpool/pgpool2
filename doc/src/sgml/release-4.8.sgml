@@ -2,7 +2,7 @@
  <title>Release 4.8.0</title>
  <note>
   <title>Release Date</title>
-  <simpara>2026-12-XX</simpara>
+  <simpara>2026-12-22</simpara>
  </note>
 
  <sect2>
@@ -100,7 +100,7 @@
     <para>
      The watchdog node-information message now includes
      <literal>LifecheckStarted</literal>. A 4.8 node rejects a message
-     without this field.
+     without this field when communicating with <productname>Pgpool-II</productname> 4.8 or later nodes.
     </para>
     <para>
      Discussion: <ulink url="https://www.postgresql.org/message-id/OS9PR01MB17364604EE50807847ABB328394222%40OS9PR01MB17364.jpnprd01.prod.outlook.com">Proposal: Add lifecheck started status to pcp_watchdog_info</ulink>

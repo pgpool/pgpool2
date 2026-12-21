@@ -2,7 +2,7 @@
  <title>リリース 4.8.0</title>
  <note>
   <title>リリース日</title>
-  <simpara>2026-12-XX</simpara>
+  <simpara>2026-12-22</simpara>
  </note>
 
  <sect2>
@@ -95,7 +95,7 @@
      Watchdogのノード情報メッセージの形式が変わりました。(Taiki Koshino)
     </para>
     <para>
-     Watchdogのノード情報メッセージに<literal>LifecheckStarted</literal>が追加されました。4.8のノードは、この項目がないメッセージを拒否します。
+     Watchdogのノード情報メッセージに<literal>LifecheckStarted</literal>が追加されました。4.8のノードは、4.8以降の<productname>Pgpool-II</productname>ノードと通信する際、この項目がないメッセージを拒否します。
     </para>
     <para>
      ディスカッション: <ulink url="https://www.postgresql.org/message-id/OS9PR01MB17364604EE50807847ABB328394222%40OS9PR01MB17364.jpnprd01.prod.outlook.com">Proposal: Add lifecheck started status to pcp_watchdog_info</ulink>
