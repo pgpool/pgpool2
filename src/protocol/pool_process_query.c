@@ -1334,17 +1334,6 @@ pool_send_severity_message(POOL_CONNECTION * frontend, int protoMajor,
 						   char *severity,
 						   int line)
 {
-/*
- * Buffer length for each message part
- */
-#define MAXMSGBUF 256
-/*
- * Buffer length for result message buffer.
- * Since msg is consisted of 7 parts, msg buffer should be large
- * enough to hold those message parts
-*/
-#define MAXDATA	(MAXMSGBUF+1)*7+1
-
 	socket_set_nonblock(frontend->fd);
 
 	if (protoMajor == PROTO_MAJOR_V2)
@@ -1354,78 +1343,68 @@ pool_send_severity_message(POOL_CONNECTION * frontend, int protoMajor,
 	}
 	else if (protoMajor == PROTO_MAJOR_V3)
 	{
-		char		data[MAXDATA];
-		char		msgbuf[MAXMSGBUF + 1];
 		int			len;
-		int			thislen;
 		int			sendlen;
+		StringInfoData buf;
+		char	   *str;
 
-		len = 0;
-		memset(data, 0, MAXDATA);
+		socket_set_nonblock(frontend->fd);
 
+		initStringInfo(&buf);
 		pool_write(frontend, "E", 1);
 
 		/* error level */
-		thislen = snprintf(msgbuf, MAXMSGBUF, "S%s", severity);
-		thislen = Min(thislen, MAXMSGBUF);
-		memcpy(data + len, msgbuf, thislen + 1);
-		len += thislen + 1;
+		str = psprintf("S%s", severity);
+		appendBinaryStringInfo(&buf, str, strlen(str) + 1);
+		pfree(str);
 
 		/* code */
-		thislen = snprintf(msgbuf, MAXMSGBUF, "C%s", code);
-		thislen = Min(thislen, MAXMSGBUF);
-		memcpy(data + len, msgbuf, thislen + 1);
-		len += thislen + 1;
+		str = psprintf("C%s", code);
+		appendBinaryStringInfo(&buf, str, strlen(str) + 1);
+		pfree(str);
 
 		/* message */
-		thislen = snprintf(msgbuf, MAXMSGBUF, "M%s", message);
-		thislen = Min(thislen, MAXMSGBUF);
-		memcpy(data + len, msgbuf, thislen + 1);
-		len += thislen + 1;
+		str = psprintf("M%s", message);
+		appendBinaryStringInfo(&buf, str, strlen(str) + 1);
+		pfree(str);
 
 		/* detail */
 		if (detail && *detail != '\0')
 		{
-			thislen = snprintf(msgbuf, MAXMSGBUF, "D%s", detail);
-			thislen = Min(thislen, MAXMSGBUF);
-			memcpy(data + len, msgbuf, thislen + 1);
-			len += thislen + 1;
+			str = psprintf("D%s", detail);
+			appendBinaryStringInfo(&buf, str, strlen(str) + 1);
+			pfree(str);
 		}
 
 		/* hint */
 		if (hint && *hint != '\0')
 		{
-			thislen = snprintf(msgbuf, MAXMSGBUF, "H%s", hint);
-			thislen = Min(thislen, MAXMSGBUF);
-			memcpy(data + len, msgbuf, thislen + 1);
-			len += thislen + 1;
+			str = psprintf("H%s", hint);
+			appendBinaryStringInfo(&buf, str, strlen(str) + 1);
+			pfree(str);
 		}
 
 		/* file */
-		thislen = snprintf(msgbuf, MAXMSGBUF, "F%s", file);
-		thislen = Min(thislen, MAXMSGBUF);
-		memcpy(data + len, msgbuf, thislen + 1);
-		len += thislen + 1;
+		str = psprintf("F%s", file);
+		appendBinaryStringInfo(&buf, str, strlen(str) + 1);
+		pfree(str);
 
 		/* line */
-		thislen = snprintf(msgbuf, MAXMSGBUF, "L%d", line);
-		thislen = Min(thislen, MAXMSGBUF);
-		memcpy(data + len, msgbuf, thislen + 1);
-		len += thislen + 1;
+		str = psprintf("L%d", line);
+		appendBinaryStringInfo(&buf, str, strlen(str) + 1);
+		pfree(str);
 
 		/* stop null */
-		len++;
-		*(data + len - 1) = '\0';
+		appendBinaryStringInfo(&buf, "", 1);
 
-		sendlen = len;
-		len = htonl(len + 4);
+		sendlen = buf.len;
+		len = htonl(sendlen + 4);
+
 		pool_write(frontend, &len, sizeof(len));
-		pool_write_and_flush(frontend, data, sendlen);
-	}
-	else
-		ereport(ERROR,
-				(errmsg("send_error_message: unknown protocol major %d", protoMajor)));
+		pool_write_and_flush(frontend, buf.data, sendlen);
 
+		pfree(buf.data);
+	}
 	socket_unset_nonblock(frontend->fd);
 }
 

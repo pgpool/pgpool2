@@ -43,8 +43,8 @@
  * overflow.)
  *
  *
- * Portions Copyright (c) 2003-2022, PgPool Global Development Group
- * Portions Copyright (c) 1996-2015, PostgreSQL Global Development Group
+ * Portions Copyright (c) 2003-2026, PgPool Global Development Group
+ * Portions Copyright (c) 1996-2026, PostgreSQL Global Development Group
  * Portions Copyright (c) 1994, Regents of the University of California
  *
  *
@@ -1912,85 +1912,70 @@ send_message_to_frontend(ErrorData *edata)
 
 	else if (protoVersion == PROTO_MAJOR_V3)
 	{
-		/*
-		 * Buffer length for each message part
-		 */
-#define MAXMSGBUF 256
-		/*
-		 * Buffer length for result message buffer. Since msg is consisted of
-		 * 7 parts, msg buffer should be large enough to hold those message
-		 * parts
-		 */
-#define MAXDATA	(MAXMSGBUF+1)*7+1
-
-		char		data[MAXDATA];
-		char		msgbuf[MAXMSGBUF + 1];
+		StringInfoData buf;
+		char	   *str;
 		int			len;
-		int			thislen;
 		int			sendlen;
 
-		len = 0;
-		memset(data, 0, MAXDATA);
+		initStringInfo(&buf);
 		pool_send_to_frontend((edata->elevel < ERROR) ? "N" : "E", 1, false);
 
+		/*
+		 * Since E or N data consists of multiple null terminated strings, we
+		 * use appendBinaryStringInfo() here.
+		 */
+
 		/* error level */
-		thislen = snprintf(msgbuf, MAXMSGBUF, "S%s", error_severity(edata->elevel, true));
-		thislen = Min(thislen, MAXMSGBUF);
-		memcpy(data + len, msgbuf, thislen + 1);
-		len += thislen + 1;
+		str = psprintf("S%s", error_severity(edata->elevel, true));
+		appendBinaryStringInfo(&buf, str, strlen(str) + 1);
+		pfree(str);
 
 		/* code */
-		thislen = snprintf(msgbuf, MAXMSGBUF, "C%s", edata->pgpool_errcode ? edata->pgpool_errcode : "XX000");
-		thislen = Min(thislen, MAXMSGBUF);
-		memcpy(data + len, msgbuf, thislen + 1);
-		len += thislen + 1;
+		str = psprintf("C%s", edata->pgpool_errcode ? edata->pgpool_errcode : "XX000");
+		appendBinaryStringInfo(&buf, str, strlen(str) + 1);
+		pfree(str);
 
 		/* message */
-		thislen = snprintf(msgbuf, MAXMSGBUF, "M%s", edata->message ? edata->message : "missing error text");
-		thislen = Min(thislen, MAXMSGBUF);
-		memcpy(data + len, msgbuf, thislen + 1);
-		len += thislen + 1;
+		str = psprintf("M%s", edata->message ? edata->message : "missing error text");
+		appendBinaryStringInfo(&buf, str, strlen(str) + 1);
+		pfree(str);
 
 		/* detail */
 		if (edata->detail)
 		{
-			thislen = snprintf(msgbuf, MAXMSGBUF, "D%s", edata->detail);
-			thislen = Min(thislen, MAXMSGBUF);
-			memcpy(data + len, msgbuf, thislen + 1);
-			len += thislen + 1;
+			str = psprintf("D%s", edata->detail);
+			appendBinaryStringInfo(&buf, str, strlen(str) + 1);
+			pfree(str);
 		}
 
 		/* hint */
 		if (edata->hint)
 		{
-			thislen = snprintf(msgbuf, MAXMSGBUF, "H%s", edata->hint);
-			thislen = Min(thislen, MAXMSGBUF);
-			memcpy(data + len, msgbuf, thislen + 1);
-			len += thislen + 1;
+			str = psprintf("H%s", edata->hint);
+			appendBinaryStringInfo(&buf, str, strlen(str) + 1);
+			pfree(str);
 		}
 
 		/* file */
-		thislen = snprintf(msgbuf, MAXMSGBUF, "F%s", edata->filename);
-		thislen = Min(thislen, MAXMSGBUF);
-		memcpy(data + len, msgbuf, thislen + 1);
-		len += thislen + 1;
+		str = psprintf("F%s", edata->filename);
+		appendBinaryStringInfo(&buf, str, strlen(str) + 1);
+		pfree(str);
 
 		/* line */
-		thislen = snprintf(msgbuf, MAXMSGBUF, "L%d", edata->lineno);
-		thislen = Min(thislen, MAXMSGBUF);
-		memcpy(data + len, msgbuf, thislen + 1);
-		len += thislen + 1;
+		str = psprintf("L%d", edata->lineno);
+		appendBinaryStringInfo(&buf, str, strlen(str) + 1);
+		pfree(str);
 
 		/* stop null */
-		len++;
-		*(data + len - 1) = '\0';
+		appendBinaryStringInfo(&buf, "", 1);
 
-		sendlen = len;
-		len = htonl(len + 4);
+		sendlen = buf.len;
+		len = htonl(sendlen + 4);
 
 		pool_send_to_frontend((char *) &len, sizeof(len), false);
-		pool_send_to_frontend(data, sendlen, true);
+		pool_send_to_frontend(buf.data, sendlen, true);
 
+		pfree(buf.data);
 	}
 	if (edata->elevel == FRONTEND_ONLY_ERROR)
 	{
