@@ -469,7 +469,9 @@ SimpleQuery(POOL_CONNECTION *frontend,
 		{
 			VariableSetStmt *vnode = (VariableSetStmt *) node;
 
-			if (query_cache_delete_by_stmt(vnode->name, backend))
+			if (!pool_config->memory_cache_enabled)
+				elog(NOTICE, "query cache is not enabled");
+			else if (query_cache_delete_by_stmt(vnode->name, backend))
 				elog(NOTICE, "query cache deleted. query: \"%s\"", vnode->name);
 			else
 				elog(NOTICE, "query cache does not exist for query: \"%s\"", vnode->name);
