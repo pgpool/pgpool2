@@ -2293,6 +2293,7 @@ ReadyForQuery(POOL_CONNECTION * frontend,
 	Node	   *node = NULL;
 	char	   *query = NULL;
 	bool		got_estate = false;
+	bool		tstate_idle = true; /* tx state is 'I' (outside tx) */
 
 	/*
 	 * It is possible that the "ignore until sync is received" flag was set if
@@ -2462,6 +2463,12 @@ ReadyForQuery(POOL_CONNECTION * frontend,
 		if ((len = pool_read_message_length(backend)) < 0)
 			return POOL_END;
 
+		if (kind != 'I')
+		{
+			/* this node does not in idle state */
+			tstate_idle = false;
+		}
+
 		/*
 		 * Set transaction state for each node
 		 */
@@ -2497,6 +2504,14 @@ ReadyForQuery(POOL_CONNECTION * frontend,
 			if (kind == 'E')
 				got_estate = true;
 		}
+	}
+
+	/*
+	 * All nodes are outside transaction. Do necessary processing now.
+	 */
+	if (tstate_idle == true)
+	{
+		pool_unset_failed_transaction();	/* clear failed transaction state */
 	}
 
 	/*
